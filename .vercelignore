@@ -1,0 +1,10 @@
+.git
+node_modules
+.next
+.env*
+*.pem
+*.log
+coverage
+playwright-report
+test-results
+supabase

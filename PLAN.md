@@ -1,6 +1,6 @@
 # Project 2 implementation plan
 
-Status: documentation and website foundation approved/committed (75bb1e4 and 8b790ad). Host authentication accepted after student-reported live login, refresh persistence, logout/protected-route, and Kanban regression checks. Isolated database safety/guest compatibility passed student-run SQL and real-token tests. Classroom schema/read-security accepted and committed as 06520e2. Current feature: persistent quiz editor. Original shared backend/settings and application environment remain unchanged; no deployment.
+Status: core classroom game, reusable quiz editing, live charts and session history accepted. Isolated SQL and full real-token/Realtime/concurrency/Kanban regressions passed in Miguel’s Terminal. Narrow-screen, keyboard and Wi-Fi recovery reported working. Current step: separate GitHub/Vercel publication; Node 24 CI, production backup/shared migration, public deployment, physical two-device test and final handoff remain.
 
 ## Baseline and architecture
 
@@ -55,14 +55,14 @@ Each row is one manual task card. Completion requires its checks, student review
 | [x] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
 | [x] | 5. Add classroom schema and permissions: six tables, constraints, RLS/RPC boundaries | Ownership, outsider, guest, direct-write denial and FK tests pass; five old tables intact | feat: add classroom database security |
 | [x] | 6. Build persistent quiz editor: questions, choices, drafts, version checks | Reload persistence, completeness checks, and ownership tests pass | feat: create and save multiple-choice quizzes |
-| [ ] | 7. Build session lifecycle: preserved session snapshots, reusable quiz, lobby/codes/start/next/end | Unique codes, owner-only controls, stale-action rejection, immutable history | feat: manage classroom session lifecycle |
-| [ ] | 8. Add account-free joining: isolated guest client and restoration | Code/nickname join, refresh restoration, invalid/ended codes and duplicate nickname handling | feat: join sessions with code and nickname |
-| [ ] | 9. Add secure voting: active question and response confirmation | Concurrent duplicates and cross-session attacks fail; same-answer retry is safe | feat: enforce one response per question |
-| [ ] | 10. Add realtime questions: publication/subscriptions/recovery | Start/next/end reaches another device without refresh/polling; reconnect restores state | feat: synchronize classroom questions in realtime |
+| [x] | 7. Build session lifecycle: preserved session snapshots, reusable quiz, lobby/codes/start/next/end | Unique codes, owner-only controls, stale-action rejection, immutable history | feat: manage classroom session lifecycle |
+| [x] | 8. Add account-free joining: isolated guest client and restoration | Code/nickname join, refresh restoration, invalid/ended codes and duplicate nickname handling | feat: join sessions with code and nickname |
+| [x] | 9. Add secure voting: active question and response confirmation | Concurrent duplicates and cross-session attacks fail; same-answer retry is safe | feat: enforce one response per question |
+| [x] | 10. Add realtime questions: publication/subscriptions/recovery | Start/next/end reaches student client without refresh/polling; reconnect restores state (physical devices in card 15) | feat: synchronize classroom questions in realtime |
 | [x] | 11. Add live results: response subscription and bars | Correct counts, deduplication, snapshot race and zero-vote tests pass | feat: display live classroom results |
-| [ ] | 12. Add persistent history: owned session list and details | Reopened history matches database; outsider denied | feat: review classroom session history |
-| [ ] | 13. Verify responsive/accessibility behavior | Mobile/desktop, keyboard, focus, feedback and connection states pass | fix: improve classroom accessibility and responsiveness |
-| [ ] | 14. Complete security and Kanban regressions | Real-token authorization, concurrency, original profiles/boards/cards/membership pass | test: verify classroom isolation and regressions |
+| [x] | 12. Add persistent history: owned session list and details | Reopened history matches database; outsider denied | feat: review classroom session history |
+| [x] | 13. Verify responsive/accessibility behavior | Mobile/desktop, keyboard, focus, feedback and connection states pass | fix: improve classroom accessibility and responsiveness |
+| [x] | 14. Complete security and Kanban regressions | Real-token authorization, concurrency, original profiles/boards/cards/membership pass | test: verify classroom isolation and regressions |
 | [ ] | 15. Deploy and verify two devices | Separate public Vercel app works; physical-device realtime and Kanban regression recorded | chore: deploy and verify classroom application |
 | [ ] | 16. Finalize documentation/evidence | Setup, schema, public URLs, contribution record and requirement evidence accurate | docs: finalize classroom setup and contribution record |
 
@@ -268,3 +268,9 @@ Local syntax check, config-only destination guard, lint/typecheck and all 36 uni
 Miguel supplied the complete Terminal screenshot of npm run test:acceptance ending in PASS. All reported groups passed: ordinary-token owner/outsider/guest permissions/stale saves/join retry; simultaneous duplicate/different answers, early close, private reveal, charts and ranked scores; provider Realtime revisions/resubscription recovery and host/vote transaction races; actual deadline/missing-answer fallback/final scores; reusable library plus original history wording/scores and owner/guest/outsider HTTP route authorization; cross-session/metadata denial and populated Kanban profile/board/card/movement/membership regressions. The synthetic Kanban board was removed. Two QA host identities, three anonymous identities, two quizzes plus one hidden historical revision and two ended sessions remain only in classroom-test. No production records changed and no credentials/tokens were logged/saved. These are student-executed integration results, not Codex-run remote tests.
 
 Remaining: manual narrow-screen/keyboard and true browser network interruption, Node 24 validation, restorable production baseline/backup before shared migrations, separate public deployment and physical two-device acceptance, final documentation/submission evidence. No need to repeat the passing full integration suite without a relevant change/failure.
+
+### Manual prepublication checks and deployment preparation
+
+Miguel reported “done” for the requested narrow Safari/no overlap, Tab/Enter answer and brief Wi-Fi reconnect/no-refresh recovery checks. These are user-reported desktop browser checks, not physical-phone evidence. Functional cards through 14 accepted; publication and two-device/final docs remain. No game code changes were needed.
+
+Prepared Node 24 GitHub CI with no provider credentials, .nvmrc, separate Vercel framework/build config and source-upload exclusions for local env/backups/generated files. Updated placeholder env instructions and DEPLOYMENT.md. Tracked-source scan found no secret/JWT/actual public keys; only .env.example is tracked. Original Kanban git status remains clean. GitHub and Vercel tools/CLIs are unavailable and no browser surfaces are connected, so creating/linking the separate remote repository requires Miguel's existing browser account. The known Kanban origin identifies miguelhernandez-crypto; the new repository does not yet exist/has not been verified. No remote origin, push, Vercel project/deployment or production migration is claimed. Production still requires a restorable baseline before shared SQL.

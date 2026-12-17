@@ -290,3 +290,7 @@ Expected final result: `PASS: final real-token/API/Realtime acceptance checks co
 ### Full integration acceptance result
 
 On 2026-12-17 Miguel supplied the complete PASS output of npm run test:acceptance, covering all real-token permissions, concurrent-answer/host races, provider Realtime recovery, live deadline/score behavior, preserved editable-library/history/route authorization and populated test Kanban regressions. The synthetic Kanban board was removed; the documented QA identities/game fixtures remain in classroom-test. No production change or secret logging occurred. This is student-run evidence. Manual browser layout/keyboard/network interruption, Node 24, public deployment and physical-device acceptance are still pending.
+
+### Publication preparation
+
+Miguel reported the narrow-browser, keyboard answer and Wi-Fi reconnect checks complete. Separate GitHub/Vercel publication is next; physical phone/two-device acceptance is still pending. See DEPLOYMENT.md for exact remaining steps, backup boundary and deployment environments. Node 24 CI, .nvmrc, vercel.json and .vercelignore are prepared. No remote repository/public URL or production migration is claimed. Source credentials scan passed; only placeholder .env.example is tracked.
