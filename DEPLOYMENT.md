@@ -1,6 +1,6 @@
 # Classroom Live deployment
 
-Current state: local implementation and student-run isolated integration checks pass. Narrow Safari, keyboard answer selection and Wi-Fi reconnect were reported working by Miguel. No public classroom deployment exists yet. The original Kanban production backend/application remain unchanged.
+Current state: local implementation and student-run isolated integration checks pass. Narrow Safari, keyboard answer selection and Wi-Fi reconnect were reported working by Miguel. GitHub push and Node 24 CI passed (student screenshots, commit 67ce865). The first Vercel build failed because the unanchored `supabase` ignore rule also excluded `src/lib/supabase`; it is now restricted to `/supabase/`. An ignore-pattern check confirms all tracked application source remains included and root SQL/local environment files remain excluded. A successful Vercel deployment and physical-device checks are pending. The original Kanban production backend/application remain unchanged.
 
 ## 1. Separate GitHub repository
 

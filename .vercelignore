@@ -7,4 +7,5 @@ node_modules
 coverage
 playwright-report
 test-results
-supabase
+# Exclude root database scripts, while keeping src/lib/supabase application code.
+/supabase/
