@@ -19,8 +19,8 @@ async function loadMembership(sessionId: string, userId: string): Promise<Member
   return { session: session.data, participant: participant.data };
 }
 
-export function StudentJoin() {
-  const [code, setCode] = useState("");
+export function StudentJoin({ initialCode }: { initialCode: string }) {
+  const [code, setCode] = useState(initialCode);
   const [nickname, setNickname] = useState("");
   const [membership, setMembership] = useState<Membership | null>(null);
   const [busy, setBusy] = useState(true);
@@ -39,14 +39,14 @@ export function StudentJoin() {
         const verified = await client.auth.getUser();
         if (verified.error || !verified.data.user?.is_anonymous) throw new Error("Unable to verify student sign-in. Try again.");
         const restored = await loadMembership(sessionId, verified.data.user.id);
-        if (active) setMembership(restored);
+        if (active && (!initialCode || restored.session.join_code === initialCode)) setMembership(restored);
       } catch (error) {
-        if (active) setMessage(error instanceof Error ? error.message : "Unable to restore student session.");
+        if (active && !initialCode) setMessage(error instanceof Error ? error.message : "Unable to restore student session.");
       } finally { if (active) setBusy(false); }
     }
     void restore();
     return () => { active = false; };
-  }, []);
+  }, [initialCode]);
 
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +84,7 @@ export function StudentJoin() {
       <StudentLive sessionId={membership.session.id} participantId={membership.participant.id} />
       <button className="button button-secondary" onClick={chooseAnother}>Join another session</button>
     </> : <>
-      <h1>Join your classroom</h1><p>Enter your host’s code and choose a nickname. No account signup needed.</p>
+      <h1>Join your classroom</h1><p>{initialCode ? "Choose a nickname to join this session. No account signup needed." : "Enter your host’s code and choose a nickname. No account signup needed."}</p>
       <form onSubmit={join} className="student-join-form" aria-busy={busy}>
         <label htmlFor="session-code">Session code</label>
         <input id="session-code" name="code" value={code} onChange={(event) => setCode(event.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={6} required disabled={busy} placeholder="ABC234" />

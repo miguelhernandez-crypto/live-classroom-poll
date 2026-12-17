@@ -92,6 +92,8 @@ button:disabled { cursor: not-allowed; opacity: .5; }.button:disabled:hover { ba
 .session-question h2 { font-size: 1.8rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.4; margin: 1.5rem 0 1rem; overflow-wrap: anywhere; }
 .session-question > p, .session-code-panel > p:not(.session-code):not(.eyebrow) { color: var(--muted); line-height: 1.8; }
 .session-code { font-size: 2.15rem; font-weight: 700; letter-spacing: .15em; color: var(--indigo); margin: 1rem 0; font-family: monospace; }
+.session-join-qr { display: grid; justify-items: start; gap: .5rem; margin: 1rem 0; }
+.session-join-qr canvas { display: block; max-width: 100%; height: auto; }
 .host-answer-list { list-style: none; padding: 0; display: grid; gap: .8rem; margin: 1.5rem 0; }.host-answer-list li { display: flex; gap: .8rem; align-items: baseline; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }.host-answer-list li span { color: var(--indigo); font-weight: 700; }
 .session-controls { border-top: 1px solid var(--line); padding-top: 1.5rem; margin-top: 2rem; }.end-session-form { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }.end-session-form label { display: flex; align-items: center; gap: .6rem; font-size: .875rem; color: var(--muted); min-height: 44px; }.end-session-form input { width: 18px; height: 18px; accent-color: var(--indigo); }
 @media (max-width: 800px) { .host-session-grid { grid-template-columns: 1fr; }.session-code-panel { order: -1; }.session-code-panel .eyebrow { margin: 0; }.session-code { margin: .6rem 0; }.session-question, .session-code-panel { padding: 1.4rem; } }

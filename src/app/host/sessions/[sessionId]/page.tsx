@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { loadHostSession } from "@/lib/classroom/queries";
 import { isUuid } from "@/lib/validation/classroom";
 import { HostSessionControls } from "@/components/classroom/host-session";
+import { SessionJoinQr } from "@/components/classroom/session-join-qr";
 
 export const metadata: Metadata = { title: "Host session" };
 export default async function HostSessionPage({ params }: { params: Promise<{ sessionId: string }> }) {
@@ -20,6 +21,9 @@ export default async function HostSessionPage({ params }: { params: Promise<{ se
         : current ? <><span className="question-badge">Question {index + 1} of {questions.length}</span><h2>{current.prompt}</h2><ul className="host-answer-list">{choices.filter((choice) => choice.question_id === current.id).map((choice, choiceIndex) => <li key={choice.id}><span>{String.fromCharCode(65 + choiceIndex)}</span>{choice.label}</li>)}</ul></>
           : <h2>Session ended before the first question.</h2>}
       <HostSessionControls key={`${session.id}-${session.revision}`} session={session} isLastQuestion={index === questions.length - 1} />
-    </section><aside className="session-code-panel"><p className="eyebrow">JOIN CODE</p><p className="session-code">{session.join_code}</p><p>{session.status === "ended" ? "This session has ended. Its code is closed." : "Share this six-character code with your class."}</p><span className="question-badge">{session.status === "lobby" ? "Lobby" : session.status === "live" ? "Question active" : "Ended"}</span></aside></div>
+    </section><aside className="session-code-panel"><p className="eyebrow">JOIN CODE</p><p className="session-code">{session.join_code}</p><p>{session.status === "ended" ? "This session has ended. Its code is closed." : "Students can scan the QR code or type the join code."}</p>
+      {session.status !== "ended" && <SessionJoinQr code={session.join_code} />}
+      <span className="question-badge">{session.status === "lobby" ? "Lobby" : session.status === "live" ? "Question active" : "Ended"}</span>
+    </aside></div>
   </>;
 }
