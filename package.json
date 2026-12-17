@@ -20,7 +20,9 @@
     "test:sessions": "node --test tests/session-validation.test.mjs",
     "test:students": "node --test tests/student-validation.test.mjs tests/student-sync.test.mjs",
     "test:rounds": "node --test tests/round-clock.test.mjs tests/student-sync.test.mjs tests/podium.test.mjs",
-    "test:history": "node --test tests/history-data.test.mjs"
+    "test:history": "node --test tests/history-data.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:acceptance": "node scripts/test-acceptance.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
