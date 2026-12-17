@@ -1,12 +1,12 @@
 import type { AnswerCount } from "@/types/database";
 
 /** Counts come from the authorized snapshot, never accumulated from event deliveries. */
-export function HostAnswerChart({ answers, live }: { answers: AnswerCount[]; live: boolean }) {
+export function HostAnswerChart({ answers, live, saved = false }: { answers: AnswerCount[]; live: boolean; saved?: boolean }) {
   const total = answers.reduce((sum, answer) => sum + answer.count, 0);
   return <section className="host-answer-chart" aria-label="Answer counts">
     <h2>Class answers</h2>
-    <p className="field-help">{live ? "Updates live as students answer." : "Updating connection — showing the last received counts."}</p>
-    <p>{total === 0 ? "Waiting for the first answer." : `${total} ${total === 1 ? "answer" : "answers"} received`}</p>
+    <p className="field-help">{saved ? "Saved answer totals for this session." : live ? "Updates live as students answer." : "Updating connection — showing the last received counts."}</p>
+    <p>{total === 0 ? saved ? "No answers were submitted." : "Waiting for the first answer." : `${total} ${total === 1 ? "answer" : "answers"} received`}</p>
     <ul className="answer-count-list">{answers.map((answer) => {
       const percentage = total ? answer.count / total * 100 : 0;
       return <li key={answer.choice_id}>

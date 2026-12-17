@@ -1,10 +1,11 @@
 // Types mirror the existing profile plus the classroom schema migration.
 // Table types describe data shapes; database grants/RLS control actual access.
-type Table<Row, Insert> = {
+type Relationship = { foreignKeyName: string; columns: string[]; isOneToOne: boolean; referencedRelation: string; referencedColumns: string[] };
+type Table<Row, Insert, Relations extends Relationship[] = []> = {
   Row: Row;
   Insert: Insert;
   Update: Partial<Insert>;
-  Relationships: [];
+  Relationships: Relations;
 };
 
 export type Quiz = {
@@ -57,7 +58,10 @@ export type Database = {
       classroom_quizzes: Table<Quiz, Pick<Quiz, "owner_id" | "title"> & Partial<Omit<Quiz, "owner_id" | "title">>>;
       classroom_questions: Table<Question, Omit<Question, "id"> & { id?: string }>;
       classroom_answer_choices: Table<AnswerChoice, Omit<AnswerChoice, "id"> & { id?: string }>;
-      classroom_sessions: Table<ClassroomSession, Pick<ClassroomSession, "quiz_id" | "join_code"> & Partial<Omit<ClassroomSession, "quiz_id" | "join_code">>>;
+      classroom_sessions: Table<ClassroomSession, Pick<ClassroomSession, "quiz_id" | "join_code"> & Partial<Omit<ClassroomSession, "quiz_id" | "join_code">>, [{
+        foreignKeyName: "classroom_sessions_quiz_id_fkey"; columns: ["quiz_id"]; isOneToOne: false;
+        referencedRelation: "classroom_quizzes"; referencedColumns: ["id"];
+      }]>;
       classroom_participants: Table<Participant, Pick<Participant, "session_id" | "nickname"> & Partial<Omit<Participant, "session_id" | "nickname">>>;
       classroom_responses: Table<ClassroomResponse, Omit<ClassroomResponse, "id" | "submitted_at"> & { id?: string; submitted_at?: string }>;
     };
