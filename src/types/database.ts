@@ -26,6 +26,11 @@ export type ClassroomResponse = {
   question_id: string; choice_id: string; submitted_at: string;
 };
 
+export type StudentSnapshot = {
+  session: ClassroomSession; participant: Participant; question: Question | null;
+  choices: AnswerChoice[]; response: ClassroomResponse | null;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -44,6 +49,8 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      classroom_student_snapshot: { Args: { target_session: string }; Returns: StudentSnapshot | null };
+      classroom_submit_vote: { Args: { target_session: string; target_question: string; selected_choice: string }; Returns: string };
       classroom_join_session: { Args: { session_code: string; student_nickname: string }; Returns: string };
       classroom_create_session: { Args: { target_quiz: string; session_code: string; expected_quiz_version: number }; Returns: string };
       classroom_start_session: { Args: { target_session: string; expected_revision: number }; Returns: number };

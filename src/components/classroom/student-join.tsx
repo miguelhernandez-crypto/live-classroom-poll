@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { getStudentClient, ensureStudentIdentity } from "@/lib/supabase/student";
+import { StudentLive } from "./student-live";
 import { readStudentJoin } from "@/lib/validation/student";
 import type { ClassroomSession, Participant } from "@/types/database";
 
@@ -78,12 +79,9 @@ export function StudentJoin() {
   return <section className="entry-panel student-join-panel">
     <p className="eyebrow">THE STUDENT SPACE</p>
     {membership ? <>
-      <h1>{membership.session.status === "ended" ? "Session ended" : "You’re in!"}</h1>
+      <h1>Your classroom</h1>
       <p>Joined as <strong>{membership.participant.nickname}</strong> · Code <strong>{membership.session.join_code}</strong></p>
-      <div className="availability-notice" role="status">
-        <strong>{membership.session.status === "ended" ? "Thanks for taking part." : membership.session.status === "lobby" ? "Waiting for your host to start." : "Your session is live."}</strong>
-        <p>Your place is saved in this browser. Answering questions and automatic live updates are coming in the next steps.</p>
-      </div>
+      <StudentLive sessionId={membership.session.id} participantId={membership.participant.id} />
       <button className="button button-secondary" onClick={chooseAnother}>Join another session</button>
     </> : <>
       <h1>Join your classroom</h1><p>Enter your host’s code and choose a nickname. No account signup needed.</p>
