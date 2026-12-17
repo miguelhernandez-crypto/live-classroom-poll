@@ -1,0 +1,19 @@
+# Dependencies and generated application output
+/node_modules/
+/.next/
+/out/
+/coverage/
+/playwright-report/
+/test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local secrets; the example contains placeholders only
+.env*
+!.env.example
+*.pem
+
+# Deployment metadata, logs, and operating system files
+.vercel/
+*.log
+.DS_Store

@@ -1,12 +1,12 @@
 # Live Classroom Poll and Quiz Tool
 
-Project 2 for Miguel Hernandez's Web Development final: a planned real-time classroom quiz application built with Codex assistance.
+Project 2 for Miguel Hernandez's Web Development final: a real-time classroom quiz application in development built with Codex assistance.
 
-**Current status:** requirements/documentation stage only. The application is not runnable or deployed. No database migrations, installs, live settings changes, or feature tests have been performed for Project 2. No feature commit has been created; documentation awaits student review.
+**Current status:** the website foundation is runnable locally: responsive homepage, illustrative results chart, host/student entry pages, and a custom 404 page. Host sign-in, student joining, quizzes, voting, realtime and history are not implemented yet. No database migrations, live settings changes, or deployment have occurred. Documentation was approved and committed as 75bb1e4; the website foundation awaits review before its feature commit.
 
 - [Development instructions and database contract](AGENTS.md)
 - [Implementation plan, task cards, testing, and deployment procedure](PLAN.md)
-- GitHub repository: not created yet.
+- Local Git repository initialized; GitHub repository not created yet.
 - Public classroom URL: not deployed yet.
 
 ## Intended behavior
@@ -17,7 +17,18 @@ This is separate from the sibling Kanban application. The production backend wil
 
 ## Setup status and prerequisites
 
-There are no package scripts or application source yet. Do not run npm install/build/dev in this directory at this stage. Foundation setup will use Node.js 24, Next.js App Router, strict TypeScript, Tailwind, and the existing Supabase browser/server client conventions.
+The project uses Next.js App Router, React, strict TypeScript, Tailwind, and copied Supabase client/config helpers from Project 1. Use Node.js 24 as specified in .nvmrc and package.json. No Supabase settings are needed to view the current public pages.
+
+```sh
+cd "/Users/miguel.hernandez/Desktop/2026- 2027 Junior Year/ITS 252/live-classroom-poll"
+npm ci
+npm run build
+npm start
+```
+
+Open http://127.0.0.1:3001. Port 3001 avoids Project 1’s usual port 3000. For development, use npm run dev instead of build/start. Scripts use webpack because Turbopack failed under the local process/filesystem restrictions. If development reports file-watcher limits, run WATCHPACK_POLLING=true npm run dev; this watches source files only, not classroom data. Production preview uses npm run build then npm start and does not need file watching.
+
+Checks: npm run lint, npm run typecheck, npm run build. Existing dependencies were installed offline from the matching Project 1 lockfile/cache after registry DNS failed, including on the network-access retry. package-lock.json is tracked; no node_modules or secret files are committed.
 
 Future environment configuration will require NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY only. Commit placeholders, never .env.local or administrative keys. Host and student clients must use separate session storage. Existing hosts log in separately on the new domain.
 
@@ -42,7 +53,7 @@ Quizzes become immutable when first hosted; an editable copy supports later chan
 
 ## Validation evidence
 
-Documentation checks passed: exactly the three intended files exist, all six schema entities are documented, all 16 task cards are present in order, README document links resolve, and text uses normalized newlines. Project 1's Git working tree remains clean. Application lint, typecheck, build, unit tests, SQL tests, ordinary-token security tests, and physical-device realtime acceptance are all pending. PLAN.md specifies the testing order and exact two-device scenario. Do not interpret planned checklists as completed verification.
+Documentation checks passed for the original three documents, six schema entities, 16 task cards and links. Website lint and TypeScript checks passed. The production webpack build passed, prerendering /, /login, /join and the not-found page. HTTP checks verified 200 responses, expected page content, served CSS including mobile rules, and a 404 response for an unknown route. These checks ran on Node.js 25.2.1 because Node 24 was not installed; a Node 24 run remains pending. Browser automation reported no connected browsers, so visual desktop/mobile and keyboard checks remain pending. No application unit tests were added for this static foundation. SQL, ordinary-token security and physical-device realtime checks remain pending. PLAN.md specifies the testing order and exact two-device scenario. Do not interpret planned checklists as completed verification.
 
 ## Contributions
 
@@ -50,8 +61,10 @@ Documentation checks passed: exactly the three intended files exist, all six sch
 
 - Inspected Project 1 source/configuration/instructions/migrations/tests read-only.
 - Drafted the implementation plan and architecture following the student's requirements.
-- Created this README, AGENTS.md, and PLAN.md for the documentation stage.
-- Has not yet implemented classroom application source, migrations, tests, or deployment.
+- Created README, AGENTS.md and PLAN.md; initialized the separate local repository and committed reviewed documentation.
+- Implemented the public website foundation and shared branding/entry components, adapted framework configuration, and copied reusable Supabase config/browser/server helpers from Project 1.
+- Installed dependencies and ran lint, typecheck, production build and HTTP checks.
+- Has not implemented authentication, quizzes, session logic, realtime, migrations or deployment.
 
 ### Miguel Hernandez
 
@@ -67,4 +80,19 @@ Update this record after each feature: identify authored code, student source ed
 
 | Date | Work | Evidence / status |
 | --- | --- | --- |
-| 2026-12-17 | Documentation stage | Three project documents created; review pending. No application or database changes. |
+| 2026-12-17 | Documentation stage | Approved; committed as 75bb1e4. |
+| 2026-12-17 | Website foundation | Public pages implemented; lint/typecheck/build/HTTP checks pass on Node 25.2.1. Visual and Node 24 checks pending; feature review pending. |
+
+## Website files explained
+
+- src/app/page.tsx: homepage and clearly labeled illustrative answer totals, with no database reads.
+- src/app/globals.css: shared palette, spacing, responsive layouts, focus/skip-link and reduced-motion styles.
+- src/app/layout.tsx: shared document structure, metadata and skip link.
+- src/components/classroom/brand.tsx: reusable home link and navigation.
+- src/components/classroom/entry-preview.tsx: honest unavailable state shared by the host and student entry pages.
+- src/app/login/page.tsx and src/app/join/page.tsx: named routes and metadata for those entry states.
+- src/app/not-found.tsx: accessible recovery for unknown routes.
+- src/lib/supabase: existing typed client creation and public-key validation patterns; not invoked by public pages.
+- src/types/database.ts: existing shared profile shape; classroom tables will be added with migrations.
+
+The sample chart is illustrative only. No active session, participant count or persisted answer is implied.

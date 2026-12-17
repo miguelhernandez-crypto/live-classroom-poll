@@ -1,6 +1,6 @@
 # Project 2 implementation plan
 
-Status: documentation stage implemented, awaiting student review. No application, migrations, dependencies, repository initialization, or deployment yet.
+Status: documentation approved and committed as 75bb1e4. Website foundation implemented and checked; awaiting review before its feature commit. No database migrations/settings changes or deployment.
 
 ## Baseline and architecture
 
@@ -49,7 +49,7 @@ Each row is one manual task card. Completion requires its checks, student review
 
 | Done | Card title and description | Completion criteria | Commit after review |
 | --- | --- | --- | --- |
-| [ ] | 1. Document requirements and safeguards: record architecture/schema/rules | AGENTS, PLAN, README reviewed; optional scope excluded; Project 1 untouched | docs: define classroom requirements and architecture |
+| [x] | 1. Document requirements and safeguards: record architecture/schema/rules | AGENTS, PLAN, README reviewed; optional scope excluded; Project 1 untouched | docs: define classroom requirements and architecture |
 | [ ] | 2. Create separate application foundation: reuse framework/client/config | Independent app runs; Node 24/checks configured; no Kanban features or secrets copied | chore: establish classroom application |
 | [ ] | 3. Verify host authentication: adapt branding/redirects/protection | Existing credentials, logout, and permanent-host guards work | feat: reuse host authentication |
 | [ ] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
@@ -66,7 +66,7 @@ Each row is one manual task card. Completion requires its checks, student review
 | [ ] | 15. Deploy and verify two devices | Separate public Vercel app works; physical-device realtime and Kanban regression recorded | chore: deploy and verify classroom application |
 | [ ] | 16. Finalize documentation/evidence | Setup, schema, public URLs, contribution record and requirement evidence accurate | docs: finalize classroom setup and contribution record |
 
-Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 1, ready for review. No feature commit yet.
+Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 2, website foundation ready for review. Documentation commit: 75bb1e4. Foundation commit pending review. Lint/typecheck/webpack production build and HTTP route/style checks passed on Node 25.2.1; Node 24 and visual browser testing remain pending.
 
 ## Testing and debugging
 
