@@ -1,6 +1,6 @@
 # Project 2 implementation plan
 
-Status: documentation and website foundation approved/committed (75bb1e4 and 8b790ad). Host authentication accepted after student-reported live login, refresh persistence, logout/protected-route, and Kanban regression checks. Isolated database safety/guest compatibility passed student-run SQL and real-token tests. Next: classroom schema/security. Original shared backend/settings and application environment remain unchanged; no deployment.
+Status: documentation and website foundation approved/committed (75bb1e4 and 8b790ad). Host authentication accepted after student-reported live login, refresh persistence, logout/protected-route, and Kanban regression checks. Isolated database safety/guest compatibility passed student-run SQL and real-token tests. Classroom schema/read-security accepted and committed as 06520e2. Current feature: persistent quiz editor. Original shared backend/settings and application environment remain unchanged; no deployment.
 
 ## Baseline and architecture
 
@@ -54,7 +54,7 @@ Each row is one manual task card. Completion requires its checks, student review
 | [x] | 3. Verify host authentication: adapt branding/redirects/protection | Existing credentials, logout, and permanent-host guards work | feat: reuse host authentication |
 | [x] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
 | [x] | 5. Add classroom schema and permissions: six tables, constraints, RLS/RPC boundaries | Ownership, outsider, guest, direct-write denial and FK tests pass; five old tables intact | feat: add classroom database security |
-| [ ] | 6. Build persistent quiz editor: questions, choices, drafts, version checks | Reload persistence, completeness checks, and ownership tests pass | feat: create and save multiple-choice quizzes |
+| [x] | 6. Build persistent quiz editor: questions, choices, drafts, version checks | Reload persistence, completeness checks, and ownership tests pass | feat: create and save multiple-choice quizzes |
 | [ ] | 7. Build session lifecycle: lock/copy quiz, lobby/codes/start/next/end | Unique codes, owner-only controls, stale-action rejection, immutable history | feat: manage classroom session lifecycle |
 | [ ] | 8. Add account-free joining: isolated guest client and restoration | Code/nickname join, refresh restoration, invalid/ended codes and duplicate nickname handling | feat: join sessions with code and nickname |
 | [ ] | 9. Add secure voting: active question and response confirmation | Concurrent duplicates and cross-session attacks fail; same-answer retry is safe | feat: enforce one response per question |
@@ -66,7 +66,7 @@ Each row is one manual task card. Completion requires its checks, student review
 | [ ] | 15. Deploy and verify two devices | Separate public Vercel app works; physical-device realtime and Kanban regression recorded | chore: deploy and verify classroom application |
 | [ ] | 16. Finalize documentation/evidence | Setup, schema, public URLs, contribution record and requirement evidence accurate | docs: finalize classroom setup and contribution record |
 
-Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 6, persistent quiz editor. Host authentication accepted by the student. Foundation commit: 8b790ad. Lint/typecheck/webpack build, nine validation/access tests, HTTP route/redirect checks and real multipart invalid-form submissions pass on Node 25.2.1. Tool-run Supabase checks failed with DNS ENOTFOUND. The student subsequently ran the diagnostic in their own Terminal (both endpoints HTTP 200), then reported successful live login, refresh persistence, logout/protected-route checks and continued Kanban operation. These are student-reported results, not automated authenticated-session tests. Registration, explicit expiry/anonymous-JWT integration, and Node 24 checks remain pending.
+Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 7, host session lifecycle. Host authentication accepted by the student. Foundation commit: 8b790ad. Lint/typecheck/webpack build, nine validation/access tests, HTTP route/redirect checks and real multipart invalid-form submissions pass on Node 25.2.1. Tool-run Supabase checks failed with DNS ENOTFOUND. The student subsequently ran the diagnostic in their own Terminal (both endpoints HTTP 200), then reported successful live login, refresh persistence, logout/protected-route checks and continued Kanban operation. These are student-reported results, not automated authenticated-session tests. Registration, explicit expiry/anonymous-JWT integration, and Node 24 checks remain pending.
 
 ## Testing and debugging
 
@@ -146,3 +146,13 @@ Database-safety acceptance committed as 98f25c8. Prepared 202612170002_classroom
 ### Card 5 accepted results
 
 Miguel supplied classroom-test SQL Editor screenshots showing PASS for the six-table migration and classroom_schema_security.sql, with fixture rollback. The schema/read-security stage is accepted. Local lint/typecheck/production build and nine authentication tests also passed. Write RPCs and their real-token tests are implemented/tested with their respective later feature stages; no production changes occurred.
+
+### Card 6 progress: persistent quiz editor
+
+Implemented quiz library, new/edit/view routes, title/questions/choices editor, question reordering/removal, explicit draft saves, retained local draft on errors/conflicts and locked-content view. Added authorized classroom_save_quiz JSON RPC: permanent-host guard, ownership, full payload validation (maximum 50 questions/six choices), quiz row lock, version comparison and atomic replacement of unhosted draft content. Empty drafts are valid; nonblank supplied questions/choices are required. A hosted quiz or any quiz with sessions rejects edits. Later session creation must acquire the same quiz lock. Added server validation/action, owned queries, typed RPC, six meaningful validation tests and rollback-only SQL regression.
+
+Local lint/typecheck/build, all six quiz tests and nine auth tests passed on Node 25.2.1. Static authorization/transaction checks passed; NEW quiz migration and SQL regression have not run yet. No browser/real-token quiz save is claimed. No dependency added, no production or environment mutation occurred. The optional explicit npm run use:test-backend helper is prepared but NOT run: it verifies the test publishable key against the fixed test URL, preserves ignored original settings and updates ignored local settings only. After SQL checks, the student must explicitly switch/rebuild/restart and create a test host (Confirm email OFF in classroom-test for the existing no-email-flow behavior). Test accounts are separate from original Kanban accounts. Card 6 remains pending SQL/API/browser testing and review; next user action is installing the quiz-management migration in classroom-test.
+
+### Card 6 accepted results
+
+Miguel supplied PASS screenshots for the quiz-management migration and regression, switched the local app to classroom-test using the explicit helper, rebuilt/restarted it, disabled Confirm email in the test project, registered a second/test host, and reported successful quiz saving plus refresh/edit/save/refresh persistence. The screenshot shows the test host library. Core feature accepted. Multi-tab conflict, cross-host browser URL, mobile/keyboard and dedicated API negative checks remain final regression work; SQL tests already cover stale/outsider/guest saves. No production migration occurred.

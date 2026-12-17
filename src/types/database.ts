@@ -43,7 +43,15 @@ export type Database = {
       classroom_responses: Table<ClassroomResponse, Omit<ClassroomResponse, "id" | "submitted_at"> & { id?: string; submitted_at?: string }>;
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      classroom_save_quiz: {
+        Args: {
+          quiz_payload: { title: string; questions: { prompt: string; choices: string[] }[] };
+          target_quiz: string | null; expected_version: number | null;
+        };
+        Returns: { id: string; version: number };
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

@@ -50,3 +50,11 @@ The prerequisite setup, compatibility test, six Kanban regressions and real-toke
 These new files are prepared but have NOT yet been executed. Run each once as instructed and stop on error. The website still uses the original backend; its empty host quiz page is unchanged. Write RPCs, application management flows and realtime publication come in later feature stages.
 
 Accepted update: Miguel reports PASS for the classroom schema migration and rollback-only security test, supported by SQL Editor screenshots. Do not rerun those migrations. The next migration will add authorized quiz writes.
+
+## Next feature: quiz management
+
+Schema/read-security migration and SQL regression passed as reported by Miguel (commit 06520e2). The next files are ../migrations/202612170003_quiz_management.sql and ../tests/quiz_management.sql, each as a complete new query in classroom-test. Migration expected result: PASS: authorized atomic quiz saving installed; direct table writes remain denied. Test expected result: PASS: quiz drafts, atomic saves, stale-version protection and host permissions; all fixtures rolled back. These NEW files are pending execution.
+
+Only after these pass, explicitly switch the local app with npm run use:test-backend, rebuild/restart, and register a test host with Confirm email OFF in classroom-test. The helper has not run and current environment still points to the original backend. Test accounts are isolated; do not expect existing Kanban credentials to authenticate on the separate test backend until you register there. No production SQL has been applied.
+
+Quiz-management update: Miguel supplied PASS screenshots for the migration and SQL regression and confirmed quiz saving/editing/refresh persistence in the test-backed website. The explicit local environment switch and test host registration have now occurred. Do not rerun the setup or earlier migrations.

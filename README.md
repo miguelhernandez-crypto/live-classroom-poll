@@ -2,7 +2,7 @@
 
 Project 2 for Miguel Hernandez's Web Development final: a real-time classroom quiz application in development built with Codex assistance.
 
-**Current status:** public website foundation plus host authentication are implemented. Login/registration forms, local logout, a protected /host/quizzes page and anonymous-user guards are present. The student verified live login using existing Kanban credentials, persistence after refresh, logout/protected-route behavior and continued Kanban operation. The tool environment cannot resolve external hostnames, but the student-run Terminal diagnostic reached Supabase successfully. Student joining, quiz management, voting, realtime and history are still upcoming. No migrations have been executed by Codex, provider settings changed by Codex, or deployment performed. Miguel executed the isolated baseline, compatibility migration, guest SQL test, six original Kanban regressions and real-token guest API script successfully in classroom-test. Only that test project has the compatibility change and anonymous sign-in enabled. Documentation and website foundation were committed as 75bb1e4 and 8b790ad; authentication was committed as 69f5b8f; isolated database safety has now passed student testing.
+**Current status:** public website foundation plus host authentication are implemented. Login/registration forms, local logout, a protected /host/quizzes page and anonymous-user guards are present. The student verified live login using existing Kanban credentials, persistence after refresh, logout/protected-route behavior and continued Kanban operation. The tool environment cannot resolve external hostnames, but the student-run Terminal diagnostic reached Supabase successfully. Quiz creation/editing is now implemented locally and awaits the test-backend migration and browser verification. Student joining, voting, realtime and history are still upcoming. No migrations have been executed by Codex, provider settings changed by Codex, or deployment performed. Miguel executed the isolated baseline, compatibility migration, guest SQL test, six original Kanban regressions and real-token guest API script successfully in classroom-test. Only that test project has the compatibility change and anonymous sign-in enabled. Documentation and website foundation were committed as 75bb1e4 and 8b790ad; authentication was committed as 69f5b8f; isolated database safety has now passed student testing.
 
 - [Development instructions and database contract](AGENTS.md)
 - [Implementation plan, task cards, testing, and deployment procedure](PLAN.md)
@@ -154,3 +154,35 @@ Codex ran source checks confirming six tables/RLS policies, five helpers, transa
 ### Classroom schema acceptance
 
 Miguel supplied PASS screenshots for 202612170002_classroom_schema_and_security.sql and classroom_schema_security.sql in classroom-test. The six tables, constraints, owner/student boundaries and history preservation SQL checks passed; synthetic fixtures rolled back. These are student-executed results. Local lint/typecheck/build and nine auth tests also passed. No classroom schema is installed on the original production backend yet.
+
+## Quiz management: implemented, verification in progress
+
+Classroom schema/security was accepted after Miguel’s SQL Editor PASS screenshots and committed as 06520e2. The next feature implements /host/quizzes (owned library), /host/quizzes/new and /host/quizzes/[quizId]. Hosts can create/save/reopen drafts, add/edit/remove questions and choices, and move questions up/down. Supplied text must be nonblank and within the documented limits; drafts can have no questions or fewer than two choices. Hosting completeness is enforced in the upcoming session feature. There are no scoring/correct-answer features.
+
+Database setup in classroom-test: run supabase/migrations/202612170003_quiz_management.sql, then supabase/tests/quiz_management.sql as separate complete queries. The migration adds only the explicitly authorized classroom_save_quiz function. The test covers draft creation/normalization, ordered persistence, atomic replacement, version conflicts, invalid input/counts, owner isolation, anonymous/logged-out denial and locked content. These new SQL files have not been executed yet; all tests roll back their synthetic fixtures.
+
+Major files/functions:
+
+- src/lib/validation/classroom.ts: validates unknown payloads/IDs/versions, normalizes plain text and keeps draft incompleteness distinct from invalid supplied text.
+- src/actions/classroom/quizzes.ts: independently verifies host, validates submitted form, calls the RPC, preserves unsaved input on expected errors and refreshes/redirects after success.
+- src/lib/classroom/queries.ts: reads the host’s library and ordered quiz content under RLS; unrelated or invalid quiz URLs produce 404.
+- src/components/classroom/quiz-editor.tsx: controlled local draft inputs, stable question keys/reordering, question/choice controls, pending state and explicit saves. Local keys are never trusted as database IDs. Draft questions are atomically replaced on save until locked; historical IDs are preserved once hosting begins.
+- The SQL save function validates again and locks the quiz row, refusing stale versions or hosted content before replacing ordered draft rows. Updated_at/version change with a successful save. All raw table writes remain revoked.
+
+Quiz lint/typecheck/production build passed on Node 25.2.1 along with six new quiz tests and nine existing auth tests. No browser quiz save/persistence/security test is claimed yet. Run npm run test:quizzes and npm run test:auth for the unit suites. Tool DNS limitations remain, so live checks run from the student’s own Terminal.
+
+### Local test-backend switch (not performed yet)
+
+The app still points to the original backend, which does not yet have classroom tables/RPCs. Complete the classroom-test SQL checks before testing the new UI. Then stop the local website server and explicitly run npm run use:test-backend. It prompts for the TEST sb_publishable_ key, verifies it against the fixed classroom-test Auth endpoint, preserves the original ignored .env.local as ignored .env.original-backend.local and replaces only the two public Supabase values. It does not change either remote database or the Kanban application. Rebuild with npm run build and restart with npm start. Neither this helper nor its environment switch has been run by Codex.
+
+For test-host registration, set Confirm email OFF only in classroom-test to match the existing no-email-verification workflow. Register a test host on the classroom website after switching; original accounts/passwords are not copied to a separate Supabase project. Existing Kanban users remain in the original backend. Later, restore the saved environment file and rebuild only after the reviewed classroom migrations are installed on the original backend with backup safeguards.
+
+### Quiz browser acceptance (pending)
+
+Create a quiz with two questions/two choices each; save, reload and reopen from the library. Change order/text/choices and confirm persistence. Save a title-only draft. In two tabs, save an edit in one, then attempt a stale save in the other: it must report a conflict while keeping local input. With a second test host/browser, try opening the first host’s quiz URL: 404. Check keyboard/mobile controls and logged-out access. Record actual results before marking the feature complete or committing it.
+
+Codex authored this feature and its tests/configuration helper. Miguel has not yet reported quiz UI/API checks or independent source edits. No new dependencies were installed.
+
+### Quiz management accepted verification
+
+Miguel reported PASS for quiz migration/rollback-only SQL regression and then confirmed browser saving, refresh persistence and editing/save/refresh. He ran the explicit local test-backend switch, rebuilt/restarted, turned Confirm email OFF in classroom-test and registered a test host; original shared project accounts are unchanged. These are student-run checks. Local lint/typecheck/build and 15 unit tests passed earlier. The feature is accepted for commit; remaining cross-host URL, multi-tab UI conflict, mobile/keyboard checks stay in final acceptance. Codex did not independently execute these live checks.

@@ -1,0 +1,34 @@
+import { createClient } from "@/lib/supabase/server";
+import { requireHost } from "@/lib/supabase/require-host";
+import type { AnswerChoice } from "@/types/database";
+
+export async function listQuizzes() {
+  const host = await requireHost();
+  const client = await createClient();
+  const { data, error } = await client.from("classroom_quizzes").select("*")
+    .eq("owner_id", host.id).order("updated_at", { ascending: false });
+  if (error) throw new Error("Unable to load quizzes.");
+  return data;
+}
+
+export async function loadQuiz(quizId: string) {
+  const host = await requireHost();
+  const client = await createClient();
+  const { data: quiz, error } = await client.from("classroom_quizzes").select("*")
+    .eq("id", quizId).eq("owner_id", host.id).maybeSingle();
+  if (error) throw new Error("Unable to load this quiz.");
+  if (!quiz) return null;
+  const { data: questions, error: questionError } = await client.from("classroom_questions")
+    .select("*").eq("quiz_id", quiz.id).order("position");
+  if (questionError) throw new Error("Unable to load quiz questions.");
+  let choices: AnswerChoice[] = [];
+  if (questions.length) {
+    const result = await client.from("classroom_answer_choices").select("*")
+      .in("question_id", questions.map((question) => question.id)).order("position");
+    if (result.error) throw new Error("Unable to load answer choices.");
+    choices = result.data;
+  }
+  return { quiz, draft: { title: quiz.title, questions: questions.map((question) => ({
+    prompt: question.prompt, choices: choices.filter((choice) => choice.question_id === question.id).map((choice) => choice.label),
+  })) } };
+}
