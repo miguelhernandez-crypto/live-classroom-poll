@@ -14,9 +14,12 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [confirmedQuestionId, setConfirmedQuestionId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const refresh = useRef<(() => Promise<void>) | null>(null);
   const trusted = useRef(false);
+  const currentQuestion = useRef<string | null>(null);
+  const answerAttempt = useRef<{ questionId: string; choiceId: string; inFlight: boolean; confirmed: boolean } | null>(null);
 
   useEffect(() => {
     const client = getStudentClient();
@@ -27,8 +30,19 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
       if (result.error || !result.data) throw new Error("Unable to load your session. Reconnect to try again.");
       return result.data;
     }, (value) => {
+      const questionId = value.question?.id ?? null;
+      currentQuestion.current = questionId;
+      if (answerAttempt.current?.questionId !== questionId) {
+        answerAttempt.current = null;
+        setSaving(false);
+        setConfirmedQuestionId(null);
+      }
+      if (value.response && questionId) {
+        setConfirmedQuestionId(questionId);
+        answerAttempt.current = { questionId, choiceId: value.response.choice_id, inFlight: false, confirmed: true };
+      }
       setSnapshot(value);
-      setSelected(value.response?.choice_id ?? null);
+      setSelected(value.response?.choice_id ?? answerAttempt.current?.choiceId ?? null);
     }, (isReady, message) => {
       if (!active) return;
       trusted.current = isReady && subscribed && navigator.onLine && document.visibilityState === "visible";
@@ -79,21 +93,37 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
   const remaining = useRoundClock(snapshot?.round_closed ? null : snapshot?.session.question_deadline ?? null, snapshot?.server_now ?? null, expire);
   const closed = !!snapshot?.round_closed || (snapshot?.session.timed && remaining === 0);
 
-  async function vote() {
-    if (!snapshot?.question || !selected || !trusted.current || saving || snapshot.response || closed) return;
-    setSaving(true); setError("");
+  async function vote(choiceId: string) {
+    if (!snapshot?.question || !trusted.current || snapshot.response || closed) return;
+    const questionId = snapshot.question.id;
+    const previous = answerAttempt.current;
+    // A synchronous guard prevents rapid double clicks before React rerenders.
+    // An uncertain request can retry only the original choice, never change it.
+    if (previous?.questionId === questionId && (previous.inFlight || previous.confirmed || previous.choiceId !== choiceId)) return;
+    const attempt = { questionId, choiceId, inFlight: true, confirmed: false };
+    answerAttempt.current = attempt;
+    setSelected(choiceId); setSaving(true); setError("");
     try {
       const result = await getStudentClient().rpc("classroom_submit_vote", {
-        target_session: sessionId, target_question: snapshot.question.id, selected_choice: selected,
+        target_session: sessionId, target_question: questionId, selected_choice: choiceId,
       });
       if (result.error) {
         await refresh.current?.();
-        throw new Error(result.error.code === "55000" ? "This question has closed or your answer is already saved." : "Unable to confirm your answer. Try again; duplicate answers won’t be created.");
+        if (answerAttempt.current?.questionId === questionId && answerAttempt.current.confirmed) return;
+        throw new Error(result.error.code === "55000" ? "This question has closed or your answer is already saved." : "Unable to confirm your answer. Retry saving the same answer.");
       }
+      attempt.confirmed = true;
+      if (currentQuestion.current === questionId) setConfirmedQuestionId(questionId);
       await refresh.current?.();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "Unable to confirm your answer."); }
-    finally { setSaving(false); }
+    } catch (failure) {
+      if (currentQuestion.current === questionId) setError(failure instanceof Error ? failure.message : "Unable to confirm your answer. Retry saving the same answer.");
+    } finally {
+      attempt.inFlight = false;
+      if (currentQuestion.current === questionId) setSaving(false);
+    }
   }
+
+  const confirmed = !!snapshot?.response || (confirmedQuestionId !== null && confirmedQuestionId === snapshot?.question?.id);
 
   return <div className="student-live">
     <p className="connection-status" role="status">{connected && ready ? "● Live connection" : "Connecting to live session… Answers are paused until connected."}</p>
@@ -103,17 +133,20 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
       : snapshot.session.status === "lobby" ? <div role="status"><h2>Waiting for your host to start</h2><p>The question will appear here automatically.</p></div>
       : snapshot.question ? <>
         <h2 aria-live="polite">{snapshot.question.prompt}</h2>
-        <fieldset disabled={!ready || saving || !!snapshot.response || closed} className="student-answers">
-          <legend>Choose one answer</legend>
-          {snapshot.choices.map((choice, index) => <label key={choice.id} className={`student-answer ${selected === choice.id ? "is-selected" : ""} ${snapshot.correct_choice_id === choice.id ? "is-correct" : ""}`}>
-            <input type="radio" name={`question-${snapshot.question!.id}`} value={choice.id} checked={selected === choice.id} onChange={() => setSelected(choice.id)} />
+        <fieldset disabled={!ready || saving || confirmed || selected !== null || closed} className="student-answers">
+          <legend>Click an answer to submit it immediately</legend>
+          {snapshot.choices.map((choice, index) => <button type="button" key={choice.id}
+            className={`student-answer ${selected === choice.id ? "is-selected" : ""} ${snapshot.correct_choice_id === choice.id ? "is-correct" : ""}`}
+            aria-pressed={selected === choice.id} onClick={() => { void vote(choice.id); }}>
             <span aria-hidden="true">{String.fromCharCode(65 + index)}</span><span>{choice.label}{snapshot.correct_choice_id === choice.id && <strong> — Correct answer</strong>}</span>
-          </label>)}
+          </button>)}
         </fieldset>
         {snapshot.round_closed ? <div className="round-reveal" role="status"><h3>Correct answer: {snapshot.choices.find((choice) => choice.id === snapshot.correct_choice_id)?.label}</h3><p>{snapshot.awarded_points ? `Correct! +${snapshot.awarded_points.toLocaleString()} points` : snapshot.response ? "That answer wasn’t correct. +0 points" : "No answer submitted. +0 points"}</p><p>Waiting for your host’s next question.</p></div>
           : closed ? <p role="status">Time’s up. Revealing the correct answer…</p>
-          : snapshot.response ? <p className="vote-confirmation" role="status">{snapshot.session.timed ? "Answer saved. Results appear when everyone answers or time runs out." : "Answer saved. Waiting for your host’s next question."}</p>
-          : <button className="button" disabled={!ready || !selected || saving || closed} onClick={() => { void vote(); }}>{saving ? "Saving answer…" : "Submit answer"}</button>}
+          : confirmed ? <p className="vote-confirmation" role="status">{snapshot.session.timed ? "Answer saved. Results appear when everyone answers or time runs out." : "Answer saved. Waiting for your host’s next question."}</p>
+          : saving ? <p role="status">Saving answer…</p>
+          : selected ? <button className="button button-secondary" disabled={!ready} onClick={() => { void vote(selected); }}>Retry saving answer</button>
+          : <p className="field-help">Your first click locks in your answer.</p>}
       </> : <p role="status">Loading the current question…</p>}
     {snapshot?.round_closed && snapshot.session.status === "live" && <Leaderboard entries={snapshot.leaderboard} ownParticipantId={participantId} />}
     {error && <p role="alert" className="form-error">{error}</p>}

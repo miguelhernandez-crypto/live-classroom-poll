@@ -152,3 +152,6 @@ button:disabled { cursor: not-allowed; opacity: .5; }.button:disabled:hover { ba
 @keyframes podium-appear { from { transform: translateY(.8rem); opacity: .3; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .podium-place.is-revealed { animation: none; } }
 @media (max-width: 500px) { .podium-places { gap: .4rem; }.podium-place { padding: .8rem .3rem; font-size: .85rem; }.class-leaderboard th, .class-leaderboard td { padding: .65rem .4rem; } }
+
+button.student-answer { width: 100%; text-align: left; font: inherit; color: inherit; }
+button.student-answer:disabled { cursor: default; }

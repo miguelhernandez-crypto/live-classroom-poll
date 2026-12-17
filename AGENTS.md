@@ -12,7 +12,7 @@ Use a separate repository and Vercel project. Reuse Next.js App Router, strict T
 - Quizzes contain ordered questions and answer choices and persist in PostgreSQL.
 - Hosts create a lobby with a unique six-character code, start, advance, and end sessions.
 - Students enter a code and nickname without email, password, or signup. Use automatic anonymous Supabase identities and a separate browser-only client/storage key so student login cannot replace host cookies.
-- Students automatically receive the current question and submit at most one response per participant/question, enforced in PostgreSQL.
+- Students automatically receive the current question; clicking an answer submits it immediately and locks choices. No separate Submit button in the normal flow. Show saving then saved/waiting feedback; an uncertain network request may retry only the same answer. Enforce at most one response per participant/question in PostgreSQL.
 - Use Supabase Realtime Postgres Changes for question transitions and live host counts. No timed polling or required refreshes.
 - Persist sessions, participants, responses, and accurate historical question wording.
 - Provide separate responsive host/student interfaces, large accessible answer controls, confirmation/error states, and labeled live bars with numeric counts.
