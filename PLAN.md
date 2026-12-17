@@ -1,6 +1,6 @@
 # Project 2 implementation plan
 
-Status: documentation approved and committed as 75bb1e4. Website foundation implemented and checked; awaiting review before its feature commit. No database migrations/settings changes or deployment.
+Status: documentation and website foundation approved/committed (75bb1e4 and 8b790ad). Host authentication accepted after student-reported live login, refresh persistence, logout/protected-route, and Kanban regression checks. Next: isolated database preparation. No database migrations/settings changes or deployment.
 
 ## Baseline and architecture
 
@@ -50,8 +50,8 @@ Each row is one manual task card. Completion requires its checks, student review
 | Done | Card title and description | Completion criteria | Commit after review |
 | --- | --- | --- | --- |
 | [x] | 1. Document requirements and safeguards: record architecture/schema/rules | AGENTS, PLAN, README reviewed; optional scope excluded; Project 1 untouched | docs: define classroom requirements and architecture |
-| [ ] | 2. Create separate application foundation: reuse framework/client/config | Independent app runs; Node 24/checks configured; no Kanban features or secrets copied | chore: establish classroom application |
-| [ ] | 3. Verify host authentication: adapt branding/redirects/protection | Existing credentials, logout, and permanent-host guards work | feat: reuse host authentication |
+| [x] | 2. Create separate application foundation: reuse framework/client/config | Independent app runs; Node 24/checks configured; no Kanban features or secrets copied | chore: establish classroom application |
+| [x] | 3. Verify host authentication: adapt branding/redirects/protection | Existing credentials, logout, and permanent-host guards work | feat: reuse host authentication |
 | [ ] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
 | [ ] | 5. Add classroom schema and permissions: six tables, constraints, RLS/RPC boundaries | Ownership, outsider, guest, direct-write denial and FK tests pass; five old tables intact | feat: add classroom database security |
 | [ ] | 6. Build persistent quiz editor: questions, choices, drafts, version checks | Reload persistence, completeness checks, and ownership tests pass | feat: create and save multiple-choice quizzes |
@@ -66,7 +66,7 @@ Each row is one manual task card. Completion requires its checks, student review
 | [ ] | 15. Deploy and verify two devices | Separate public Vercel app works; physical-device realtime and Kanban regression recorded | chore: deploy and verify classroom application |
 | [ ] | 16. Finalize documentation/evidence | Setup, schema, public URLs, contribution record and requirement evidence accurate | docs: finalize classroom setup and contribution record |
 
-Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 2, website foundation ready for review. Documentation commit: 75bb1e4. Foundation commit pending review. Lint/typecheck/webpack production build and HTTP route/style checks passed on Node 25.2.1; Node 24 and visual browser testing remain pending.
+Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 4, database safety and guest compatibility. Host authentication accepted by the student. Foundation commit: 8b790ad. Lint/typecheck/webpack build, nine validation/access tests, HTTP route/redirect checks and real multipart invalid-form submissions pass on Node 25.2.1. Tool-run Supabase checks failed with DNS ENOTFOUND. The student subsequently ran the diagnostic in their own Terminal (both endpoints HTTP 200), then reported successful live login, refresh persistence, logout/protected-route checks and continued Kanban operation. These are student-reported results, not automated authenticated-session tests. Registration, explicit expiry/anonymous-JWT integration, and Node 24 checks remain pending.
 
 ## Testing and debugging
 

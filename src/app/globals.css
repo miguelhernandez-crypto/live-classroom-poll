@@ -47,3 +47,16 @@ a:focus-visible, button:focus-visible { outline: 3px solid #5146d5; outline-offs
 @media (max-width: 900px) { .hero { gap: 2rem; padding-top: 3rem; }.hero h1 { font-size: 3.5rem; }.hero-description { font-size: 1rem; }.session-illustration h2 { font-size: 1.35rem; }.sample-code { display: none; }.sample-label { display: none; }.entry-card { padding: 1.5rem; gap: .9rem; }.steps { gap: 2rem; }.footer-project { flex-basis: 100%; }.desktop-break { display: none; } }
 @media (max-width: 700px) { .site-header { padding: 1.2rem; }.site-header nav { gap: 1rem; }.nav-how, .nav-login { display: none; }.brand { font-size: 1.1rem; }.brand-mark { height: 32px; width: 32px; }.button-small { font-size: .8125rem; }.hero { grid-template-columns: 1fr; padding: 2.5rem 1.5rem 2rem; gap: 2.5rem; }.hero h1 { font-size: clamp(3rem, 12vw, 4.5rem); }.hero-description { max-width: 520px; font-size: 1.0625rem; }.hero-copy .eyebrow { font-size: .65rem; }.hero-visual { max-width: 510px; width: 100%; margin: auto; }.session-illustration { transform: none; }.session-illustration h2 { font-size: 1.4rem; }.entry-section { padding: 2.5rem 1.5rem 3rem; }.entry-grid { grid-template-columns: 1fr; gap: 1rem; }.entry-card { padding: 1.5rem; }.how-section { padding: 2.5rem 1.5rem; }.steps { grid-template-columns: 1fr; gap: 1.8rem; }.site-footer { padding: 1.5rem; flex-direction: column; align-items: flex-start; font-size: .8125rem; }.entry-page { padding: 2rem 1rem; }.entry-panel { padding: 1.75rem; }.entry-panel h1 { font-size: 1.9rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; }.button { transition: none; } }
+
+@layer components {
+  .form-label { @apply mb-2 block text-sm font-semibold text-slate-700; }
+  .form-input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200; }
+  .primary-button { @apply rounded-lg bg-indigo-700 px-5 py-3 font-semibold text-white hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 disabled:cursor-wait disabled:opacity-60; }
+}
+.host-main { max-width: 1120px; margin: auto; padding: 3rem 1.5rem; }
+.host-title { font-size: 2.5rem; font-weight: 700; letter-spacing: -.04em; margin: .5rem 0; }
+.host-intro { color: var(--muted); overflow-wrap: anywhere; }
+.host-empty { margin-top: 2.5rem; padding: 3rem 1.5rem; background: white; border: 1px solid var(--line); border-radius: 14px; text-align: center; }
+.host-empty .entry-icon { margin-bottom: 1rem; }
+.host-empty h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: .7rem; }
+.host-empty p { color: var(--muted); line-height: 1.7; }

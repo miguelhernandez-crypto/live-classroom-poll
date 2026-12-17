@@ -2,7 +2,7 @@
 
 Project 2 for Miguel Hernandez's Web Development final: a real-time classroom quiz application in development built with Codex assistance.
 
-**Current status:** the website foundation is runnable locally: responsive homepage, illustrative results chart, host/student entry pages, and a custom 404 page. Host sign-in, student joining, quizzes, voting, realtime and history are not implemented yet. No database migrations, live settings changes, or deployment have occurred. Documentation was approved and committed as 75bb1e4; the website foundation awaits review before its feature commit.
+**Current status:** public website foundation plus host authentication are implemented. Login/registration forms, local logout, a protected /host/quizzes page and anonymous-user guards are present. The student verified live login using existing Kanban credentials, persistence after refresh, logout/protected-route behavior and continued Kanban operation. The tool environment cannot resolve external hostnames, but the student-run Terminal diagnostic reached Supabase successfully. Student joining, quiz management, voting, realtime and history are still upcoming. No migrations, provider settings changes or deployment occurred. Documentation and website foundation were committed as 75bb1e4 and 8b790ad; authentication was accepted after student testing and is ready for its feature commit.
 
 - [Development instructions and database contract](AGENTS.md)
 - [Implementation plan, task cards, testing, and deployment procedure](PLAN.md)
@@ -30,7 +30,7 @@ Open http://127.0.0.1:3001. Port 3001 avoids Project 1’s usual port 3000. For 
 
 Checks: npm run lint, npm run typecheck, npm run build. Existing dependencies were installed offline from the matching Project 1 lockfile/cache after registry DNS failed, including on the network-access retry. package-lock.json is tracked; no node_modules or secret files are committed.
 
-Future environment configuration will require NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY only. Commit placeholders, never .env.local or administrative keys. Host and student clients must use separate session storage. Existing hosts log in separately on the new domain.
+Authentication requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. This local checkout now has those two public settings copied from Project 1 into ignored .env.local; no administrative keys were copied. For a fresh checkout, copy .env.example to .env.local and fill in the existing project URL/publishable key. Restart/rebuild after environment changes. Never commit .env.local. Host cookies use classroom-host-auth consistently in browser/server/proxy clients, isolating this application from Kanban even on the same localhost hostname. Student auth will use separate storage in its own feature. Existing hosts log in separately on the new domain. Keep the existing six-character password minimum and Confirm email OFF; no provider settings were changed.
 
 Database setup must distinguish an existing production backend from a fresh test backend. Production already has Project 1's schema: never rerun its initial migrations or reset that database. Fresh isolated testing requires that prerequisite schema plus synthetic records. New migration filenames and exact commands will be documented only when implemented and verified.
 
@@ -64,7 +64,9 @@ Documentation checks passed for the original three documents, six schema entitie
 - Created README, AGENTS.md and PLAN.md; initialized the separate local repository and committed reviewed documentation.
 - Implemented the public website foundation and shared branding/entry components, adapted framework configuration, and copied reusable Supabase config/browser/server helpers from Project 1.
 - Installed dependencies and ran lint, typecheck, production build and HTTP checks.
-- Has not implemented authentication, quizzes, session logic, realtime, migrations or deployment.
+- Implemented host authentication by adapting Project 1 validation, forms, logout and proxy code; added permanent-host guards, isolated host cookies, protected host layout and an empty quiz-space page.
+- Added three host-access unit tests alongside six reused validation tests and a read-only Supabase diagnostic.
+- Has not implemented quizzes, session logic, realtime, migrations or deployment.
 
 ### Miguel Hernandez
 
@@ -72,7 +74,8 @@ Documentation checks passed for the original three documents, six schema entitie
 - Selected a separate application/repository and automatic anonymous student identities.
 - Approved beginning implementation of the plan.
 - Will manually track Project 2 progress using the existing Kanban board.
-- No independently edited Project 2 source changes or Project 2 manual test results have been reported yet.
+- Ran the Supabase diagnostic successfully in their own Terminal (Auth settings/health both HTTP 200), started the website, and reported successful existing-account login, refresh persistence, logout/protected-route behavior and continued Kanban operation.
+- No independently edited Project 2 source changes have been reported.
 
 Update this record after each feature: identify authored code, student source edits, decisions, setup actions and test evidence separately. Do not attribute assisted source code as independent student work or claim unperformed tests.
 
@@ -81,7 +84,8 @@ Update this record after each feature: identify authored code, student source ed
 | Date | Work | Evidence / status |
 | --- | --- | --- |
 | 2026-12-17 | Documentation stage | Approved; committed as 75bb1e4. |
-| 2026-12-17 | Website foundation | Public pages implemented; lint/typecheck/build/HTTP checks pass on Node 25.2.1. Visual and Node 24 checks pending; feature review pending. |
+| 2026-12-17 | Website foundation | Approved for next feature; committed as 8b790ad. Student screenshots show host/student entry pages render on desktop. Mobile/keyboard and Node 24 checks pending. |
+| 2026-12-17 | Host authentication | Nine tests, lint, typecheck, webpack build, route/redirect/no-store checks and invalid multipart-form submissions pass. Tool-run connection check failed with ENOTFOUND. Student-run Terminal diagnostic returned HTTP 200 for Auth settings and health; student reported live login, refresh persistence, logout/protection and Kanban regression checks passed. Feature accepted. Registration, explicit expiry and anonymous-token integration checks pending. |
 
 ## Website files explained
 
@@ -89,10 +93,25 @@ Update this record after each feature: identify authored code, student source ed
 - src/app/globals.css: shared palette, spacing, responsive layouts, focus/skip-link and reduced-motion styles.
 - src/app/layout.tsx: shared document structure, metadata and skip link.
 - src/components/classroom/brand.tsx: reusable home link and navigation.
-- src/components/classroom/entry-preview.tsx: honest unavailable state shared by the host and student entry pages.
-- src/app/login/page.tsx and src/app/join/page.tsx: named routes and metadata for those entry states.
+- src/components/classroom/entry-preview.tsx: unavailable student entry state until session joining is implemented.
+- src/app/login/page.tsx and src/app/register/page.tsx: host forms; verified permanent hosts redirect to /host/quizzes.
+- src/app/join/page.tsx: student joining remains unavailable.
 - src/app/not-found.tsx: accessible recovery for unknown routes.
-- src/lib/supabase: existing typed client creation and public-key validation patterns; not invoked by public pages.
+- src/lib/supabase: typed client creation, public-key validation, isolated host cookie options, request-scoped getHost/requireHost verification, and cookie refresh proxy.
 - src/types/database.ts: existing shared profile shape; classroom tables will be added with migrations.
 
 The sample chart is illustrative only. No active session, participant count or persisted answer is implied.
+
+## Host authentication walkthrough and acceptance
+
+1. Open http://127.0.0.1:3001/login and use the same email/password as Kanban. Do not share your password in chat.
+2. Successful login should open /host/quizzes and display your signed-in email. This page intentionally has no quiz-creation action yet.
+3. Reload to verify session persistence; opening /login while signed in should return to the host page.
+4. Log out; /host/quizzes should redirect to /login. Kanban should remain signed in if it was already open.
+5. Verify wrong-password handling, registration mismatch/short-password validation, and keyboard/mobile use. Only create a new host account if needed; account creation writes an Auth identity and profile to the shared backend.
+
+Local logout uses Supabase scope local: it ends this classroom session without signing out other sessions. There is no authentication bypass or guest host mode. The host guard checks a provider-verified user with a nonempty ID/email and is_anonymous=false; user metadata cannot grant access. Every future protected mutation must independently call requireHost, regardless of layout protection.
+
+Files/functions: src/actions/auth.ts validates input, invokes provider password auth, handles expected failures and redirects outside catch blocks. src/components/auth/auth-form.tsx uses React action state for pending/error feedback without returning passwords. src/lib/validation/auth.ts is reused validation; src/lib/validation/host.ts checks permanent identity. require-host.ts verifies the user on the server once per render. src/proxy.ts covers login/register/host routes; its helper refreshes cookies and marks responses private/no-store. The protected host layout and page both require a host. logout-button.tsx reports sign-out failures rather than pretending logout succeeded.
+
+Run npm run test:auth and npm run check:supabase alongside lint/typecheck/build. The diagnostic reads public configuration and checks provider settings/health without creating accounts or printing keys. In the current tool environment it fails with ENOTFOUND, even with network access requested. If sign-in cannot reach Supabase, try the diagnostic and run the website from your own Terminal; verify project status/URL and network DNS before changing any authentication settings. The student subsequently verified existing-account login, persistence after refresh, logout/protected-route behavior and Kanban operation using their own Terminal server. Live registration, expired-token recovery and anonymous-JWT integration rejection remain unverified. No automatic accounts were created for testing.

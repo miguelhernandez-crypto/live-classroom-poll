@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { EntryPreview } from "@/components/classroom/entry-preview";
+import { redirect } from "next/navigation";
+import { getHost } from "@/lib/supabase/require-host";
+import { AuthForm } from "@/components/auth/auth-form";
+import { SiteHeader } from "@/components/classroom/brand";
 
 export const metadata: Metadata = { title: "Host space" };
-export default function LoginPage() { return <EntryPreview mode="host" />; }
+export default async function LoginPage() {
+  if (await getHost()) redirect("/host/quizzes");
+  return <><SiteHeader /><main id="main-content" className="entry-page"><section className="entry-panel"><p className="eyebrow">THE HOST SPACE</p><AuthForm mode="login" /></section></main></>;
+}

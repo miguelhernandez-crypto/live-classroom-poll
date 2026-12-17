@@ -1,3 +1,6 @@
+// Localhost cookies ignore port numbers: isolate this app from the Kanban login.
+export const HOST_AUTH_COOKIE = "classroom-host-auth";
+
 /** Read only public settings; never pass an administrative key to these clients. */
 export function getSupabaseConfig() {
   // Next.js needs literal environment references to include public browser values.

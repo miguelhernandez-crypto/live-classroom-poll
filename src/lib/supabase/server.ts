@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { getSupabaseConfig } from "./config";
+import { getSupabaseConfig, HOST_AUTH_COOKIE } from "./config";
 import type { Database } from "@/types/database";
 
 export async function createClient() {
@@ -8,6 +8,7 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(url, publishableKey, {
+    cookieOptions: { name: HOST_AUTH_COOKIE },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(updatedCookies) {
