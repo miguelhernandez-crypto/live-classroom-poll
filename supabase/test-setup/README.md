@@ -84,3 +84,7 @@ After bundle 05, run all of `06_install_and_test_speed_leaderboard.sql` once in 
 ## Reusable editable library
 
 After bundle 06, run `07_install_and_test_reusable_quizzes.sql` once in classroom-test. Expected: `PASS: editable reusable quizzes installed and tested; all test fixtures rolled back.` Migration 009 and `../tests/reusable_quiz_library.sql` are the sources. The library becomes editable after hosting, while session revisions/history stay intact. Restart/reload the app, edit/save the existing quiz directly and reuse it for the next class; mandatory copying is removed. Prior independently created quiz cards remain separate. Fixture tests verify history/answer-key/score preservation, one visible entry, active resume across revisions, stale-version protection and isolation. Earlier stage lock/copy tests are superseded by this behavior.
+
+## Host answer chart bundle
+
+After bundle 07, run `08_install_and_test_host_charts.sql` once in classroom-test. Expected: `PASS: host answer charts installed and tested; all test fixtures rolled back.` Migration 010 extends only the authorized host snapshot with ordered current-session/current-question choice counts. Scoring, voting, leaderboard, podium, editing and student snapshots are unchanged. Tests cover zeros, exact retry deduplication, 2/1/0 counts, resets/isolation and host-only access; fixture data is rolled back under a savepoint. Restart/reload the app and verify host bars update as students answer.

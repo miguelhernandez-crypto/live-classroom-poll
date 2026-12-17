@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { createSnapshotLoader } from "@/lib/classroom/student-sync";
+import { HostAnswerChart } from "./host-answer-chart";
 import { Leaderboard, FinalPodium } from "./leaderboard";
 import { useRoundClock } from "./use-round-clock";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
@@ -91,6 +92,7 @@ export function HostSessionControls({ session, isLastQuestion }: { session: Clas
       {waiting && <p>Next unlocks when everyone answers or the timer ends.</p>}
     </div>}
     {round && <p role="status">{session.status === "lobby" ? `${round.participant_count} students joined` : `${round.answer_count} / ${round.participant_count} answered`}</p>}
+    {session.status === "live" && round?.answer_counts && round.session.current_question_id === session.current_question_id && <HostAnswerChart answers={round.answer_counts} live={liveReady} />}
     {round?.round_closed && session.status === "live" && <Leaderboard entries={round.leaderboard} />}
     {roundError && <p role="alert">{roundError} <button type="button" className="text-link" onClick={() => { setLiveReady(false); setConnectionAttempt((value) => value + 1); }}>Reconnect</button></p>}
     {!(session.status === "live" && isLastQuestion) && <form action={action}>

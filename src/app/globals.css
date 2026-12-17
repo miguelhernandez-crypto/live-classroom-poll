@@ -155,3 +155,14 @@ button:disabled { cursor: not-allowed; opacity: .5; }.button:disabled:hover { ba
 
 button.student-answer { width: 100%; text-align: left; font: inherit; color: inherit; }
 button.student-answer:disabled { cursor: default; }
+
+.host-answer-chart { width: 100%; min-width: 0; margin: 1.5rem 0; padding: 1.2rem; border: 1px solid #dce1ed; border-radius: 1rem; background: #fafaff; }
+.host-answer-chart h2 { margin-top: 0; font-size: 1.5rem; }
+.answer-count-list { display: grid; gap: 1rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+.answer-count-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .4rem; }
+.answer-count-label > span { overflow-wrap: anywhere; min-width: 0; }
+.answer-count-label b { color: #5045d5; }
+.answer-count-label > strong { flex-shrink: 0; color: #24314a; }
+.answer-count-track { width: 100%; height: .9rem; overflow: hidden; border-radius: .5rem; background: #e6e6f2; }
+.answer-count-fill { height: 100%; border-radius: .5rem; background: #5548d9; }
+@media (max-width: 500px) { .host-answer-chart { padding: .9rem; } }

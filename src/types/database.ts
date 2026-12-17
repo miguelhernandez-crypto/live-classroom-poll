@@ -29,9 +29,11 @@ export type ClassroomResponse = {
 };
 
 export type LeaderboardEntry = { participant_id: string; nickname: string; points: number; rank: number };
+export type AnswerCount = { choice_id: string; label: string; position: number; count: number };
 export type HostRoundSnapshot = {
   session: ClassroomSession; server_now: string; round_closed: boolean; correct_label: string | null;
   close_reason: "all_answered" | "time_up" | null;
+  answer_counts: AnswerCount[];
   participant_count: number; answer_count: number; leaderboard: LeaderboardEntry[];
 };
 
