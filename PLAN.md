@@ -1,0 +1,124 @@
+# Project 2 implementation plan
+
+Status: documentation stage implemented, awaiting student review. No application, migrations, dependencies, repository initialization, or deployment yet.
+
+## Baseline and architecture
+
+Project 1 was inspected read-only: Next.js App Router, React, strict TypeScript, Tailwind, Node.js 24, typed Supabase browser/server clients, server actions, transactional RPC writes, RLS reads, GitHub/Vercel. Its five tables are users, boards, board_members, columns, cards. No dark mode, realtime implementation, or chart library exists. Working tree was clean at inspection. Live database settings were not inspected.
+
+Use this sibling directory as a separate repository/site, sharing the existing production Supabase project and registered host accounts. Reuse selected auth/client/style code with attribution. Host pages use server-verified permanent identity and server actions; students use a separate browser-only anonymous client and authorized RPCs. Supabase Realtime updates questions and host counts. See AGENTS.md for the full six-table schema, limits, permissions, and transaction invariants.
+
+The existing Auth profile trigger rejects null email. A narrowly scoped compatibility migration must skip anonymous identities and preserve email-user synchronization. This is a shared-backend change despite separate deployments; protect it with regression tests and backup. No existing Kanban table/policy changes are planned.
+
+## Public interfaces and organization
+
+Routes: /login, /register, /host/quizzes, /host/quizzes/new, /host/quizzes/[quizId], /host/sessions/[sessionId], /host/history, /host/history/[sessionId], /join, /play/[sessionId]. Root offers host login and student join. Host pages reject anonymous users. Public student shells restore identity on the client and never cache private records across users.
+
+Database RPCs (all prefixed classroom_): save_quiz, copy_quiz, create_session, start_session, advance_session, end_session, join_session, submit_response. Save uses expected version; controls use expected revision. Return typed success data and clear expected validation/conflict errors. No caller supplies authoritative host/student identity.
+
+Proposed folders:
+
+```text
+src/app/                       route pages, layouts, global styles
+src/actions/classroom/         host quiz and session server actions
+src/components/auth/           adapted existing host authentication UI
+src/components/classroom/      editor, host/student session, join form, bars, connection status
+src/lib/supabase/               copied/adapted clients, separate student client, require-host, proxy
+src/lib/classroom/              authorized queries, student RPC wrappers, realtime hook, aggregation
+src/lib/validation/             classroom validation shared by UI/actions
+src/types/database.ts          schema and RPC types maintained with migrations
+src/proxy.ts                   host session refresh coverage
+supabase/migrations/           ordered new migrations only
+supabase/tests/                transactional integrity and permissions tests
+tests/                         validation, aggregation, reconciliation tests
+```
+
+The editor owns draft inputs and explicit saves. Host session owns controls and presentation; student session owns waiting/voting/confirmation states. The realtime hook owns subscriptions and reconciliation; aggregation produces counts from unique response records; results chart renders bars and a text/table equivalent. Keep database authorization in SQL, not only components.
+
+## Workflows and design
+
+Host: login with existing credentials -> create/save quiz -> create lobby -> share code -> see participants -> start first question -> observe live counts -> next -> end -> review historical totals and individual nickname responses. Hosted content is immutable; copying creates an editable quiz. Closing the browser does not end the persistent session.
+
+Student: enter code/nickname -> restore/create anonymous identity -> join lobby/current question -> select and submit once -> confirmed feedback -> automatically receive next question -> ended screen. Same browser restores participation and vote. Unknown/ended code and duplicate nickname show clear errors. No future questions or aggregate results are exposed to students.
+
+Use Project 1 indigo/slate light styling, distinct host/student layouts, prominent code/question text, at least 48-pixel answer controls, keyboard focus, pending/error/confirmed states, and horizontal labeled bars with numeric counts. Stack desktop host controls/results on mobile. Zero votes must render safely. No new chart dependency, dark-mode system, or optional features.
+
+## Ordered Kanban cards
+
+Each row is one manual task card. Completion requires its checks, student review, and then its commit. A checkbox indicates accepted completion, not merely file creation.
+
+| Done | Card title and description | Completion criteria | Commit after review |
+| --- | --- | --- | --- |
+| [ ] | 1. Document requirements and safeguards: record architecture/schema/rules | AGENTS, PLAN, README reviewed; optional scope excluded; Project 1 untouched | docs: define classroom requirements and architecture |
+| [ ] | 2. Create separate application foundation: reuse framework/client/config | Independent app runs; Node 24/checks configured; no Kanban features or secrets copied | chore: establish classroom application |
+| [ ] | 3. Verify host authentication: adapt branding/redirects/protection | Existing credentials, logout, and permanent-host guards work | feat: reuse host authentication |
+| [ ] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
+| [ ] | 5. Add classroom schema and permissions: six tables, constraints, RLS/RPC boundaries | Ownership, outsider, guest, direct-write denial and FK tests pass; five old tables intact | feat: add classroom database security |
+| [ ] | 6. Build persistent quiz editor: questions, choices, drafts, version checks | Reload persistence, completeness checks, and ownership tests pass | feat: create and save multiple-choice quizzes |
+| [ ] | 7. Build session lifecycle: lock/copy quiz, lobby/codes/start/next/end | Unique codes, owner-only controls, stale-action rejection, immutable history | feat: manage classroom session lifecycle |
+| [ ] | 8. Add account-free joining: isolated guest client and restoration | Code/nickname join, refresh restoration, invalid/ended codes and duplicate nickname handling | feat: join sessions with code and nickname |
+| [ ] | 9. Add secure voting: active question and response confirmation | Concurrent duplicates and cross-session attacks fail; same-answer retry is safe | feat: enforce one response per question |
+| [ ] | 10. Add realtime questions: publication/subscriptions/recovery | Start/next/end reaches another device without refresh/polling; reconnect restores state | feat: synchronize classroom questions in realtime |
+| [ ] | 11. Add live results: response subscription and bars | Correct counts, deduplication, snapshot race and zero-vote tests pass | feat: display live classroom results |
+| [ ] | 12. Add persistent history: owned session list and details | Reopened history matches database; outsider denied | feat: review classroom session history |
+| [ ] | 13. Verify responsive/accessibility behavior | Mobile/desktop, keyboard, focus, feedback and connection states pass | fix: improve classroom accessibility and responsiveness |
+| [ ] | 14. Complete security and Kanban regressions | Real-token authorization, concurrency, original profiles/boards/cards/membership pass | test: verify classroom isolation and regressions |
+| [ ] | 15. Deploy and verify two devices | Separate public Vercel app works; physical-device realtime and Kanban regression recorded | chore: deploy and verify classroom application |
+| [ ] | 16. Finalize documentation/evidence | Setup, schema, public URLs, contribution record and requirement evidence accurate | docs: finalize classroom setup and contribution record |
+
+Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 1, ready for review. No feature commit yet.
+
+## Testing and debugging
+
+After relevant changes run targeted tests plus lint, typecheck and build once tooling exists. Use Node 24. Tests must cover validation/normalization, completeness, aggregation, zero counts, snapshot/event deduplication, old question-fetch rejection, stale saves/controls and subscriber cleanup.
+
+SQL and ordinary-client JWT checks: owner A vs owner B; anonymous vs host RPC; unjoined vs joined student; own vs other responses; future-question denial; invalid composite relationships; duplicate identity/nickname/code; simultaneous duplicate vote; different-answer retry; vote racing with advance/end; frozen content and retained history. Use synthetic fixtures/rollback in isolated backend. Rerun Project 1 profile/board/card/membership authorization checks.
+
+Failure tests: vote during initial snapshot, missed acknowledgement after persisted vote, disconnect/reconnect each interface, reload after vote, rapid host advances, two host tabs, auth expiry, and interrupted network. Inspect network to prove no timed polling. Debug input/network -> verified identity -> RPC/constraints -> grants/RLS -> publication/channel -> reconciliation. Log safe IDs/error codes, never credentials or full student records.
+
+### Deployed two-device acceptance
+
+1. Device A logs in as host and creates a two-question quiz/lobby.
+2. Device B joins by code/nickname without registration; A receives the participant automatically.
+3. A starts; B receives question without refresh.
+4. B votes; A's count/bar updates without refresh. Target within two seconds on healthy network; record observed latency.
+5. Reload B and try another vote: no duplicate response.
+6. A advances; B receives next question automatically.
+7. Interrupt B's network, change session state, reconnect; verify authoritative state recovery.
+8. End, reopen history, compare totals; stop local server and confirm public site still works.
+9. Record date/devices/browsers/network/outcomes and recheck Project 1 public behavior.
+
+## Deployment and recovery
+
+Create separate GitHub and Vercel projects using Next.js/Node 24. Use existing Supabase production URL/publishable key; keep secrets out of repository and screenshots. Preview deployments use isolated test backend. A fresh test backend needs Project 1 prerequisite schema (source its original migrations read-only) and synthetic data; never rerun that baseline on production.
+
+Before shared changes capture a restorable backup/export and schema baseline. Validate new migrations in isolation. Apply reviewed Project 2 migrations in order; apply anonymous-profile compatibility before enabling anonymous Auth; configure publication only for new sessions/participants/responses. Verify actual anonymous-signin limits, classroom capacity and school-network WebSockets. No storage integration or service-role key is required.
+
+Rollback to prior classroom deployment; disable new admission if necessary. Preserve all data. Do not drop tables or reset shared backend. Restore prior trigger only after disabling anonymous sign-ins and assessing existing guest identities. Environment changes require redeployment.
+
+## Acceptance checklist
+
+- [ ] Reused host auth/client/provider/framework/deployment conventions and UI patterns.
+- [ ] Owned quizzes with multiple-choice questions persist after restart.
+- [ ] Unique six-character code and owner-only start/next/end controls.
+- [ ] Nickname/code join without manual account creation; current question arrives automatically.
+- [ ] Database prevents duplicate voting; unauthorized relationships/functions denied.
+- [ ] Provider Realtime updates questions and live bar counts without polling/refresh.
+- [ ] Historical sessions, wording, totals and individual responses persist and are owner-only.
+- [ ] Six required entities have documented PKs/FKs/constraints/permissions.
+- [ ] RLS/RPC and normal-token tests pass; no frontend secret keys.
+- [ ] Existing Project 1 records/tables/application preserved and regression-checked.
+- [ ] Separate responsive host/student interfaces; large accessible buttons and vote feedback.
+- [ ] Readable labeled bars; existing light theme retained (dark mode absent in Project 1).
+- [ ] Requirements/schema in AGENTS; major files/functions explained; one feature per reviewed commit.
+- [ ] Tests after each phase; physical two-device realtime test recorded.
+- [ ] README setup/schema/deployment instructions and accurate Codex/student attribution.
+- [ ] Countdown, scores/leaderboard, CSV, open-ended and word-cloud features remain excluded.
+
+## Unresolved external facts and defaults
+
+Project 2 deadline, full rubric/demo length, class size, actual Supabase settings/quotas and school-network support are not supplied/verified. Initial capacity target: about 30 students. Supabase documents a default anonymous-signin limit of 30/hour/IP; a shared school IP may need a higher configured limit. Check before classroom use.
+
+No correct-answer grading, student aggregate results, deletion UI, anonymous-account cleanup, or history expiry in v1. Duplicate prevention is per identity, not per physical person; clearing browser storage permits a new identity. Existing host credentials are shared, browser login across distinct site domains is not.
+
+Sources checked during planning: https://supabase.com/docs/guides/auth/auth-anonymous ; https://supabase.com/docs/guides/realtime/postgres-changes ; https://supabase.com/docs/guides/auth/rate-limits .
