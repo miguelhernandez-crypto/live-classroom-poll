@@ -142,3 +142,15 @@ It creates one real anonymous test identity (which remains in the test project's
 ### Database-safety acceptance
 
 Miguel supplied all PASS lines for real anonymous sign-in/provider verification, rejection by the application host predicate, denied Kanban reads/profile/board creation, and metadata escalation rejection. Together with the seven SQL regression files (guest compatibility plus six original Kanban tests), this completes the isolated database-safety feature. Anonymous sign-in is enabled only in classroom-test. Codex prepared the files and local checks; Miguel ran the SQL/API checks and configured the test project. No independent student source edits were reported. End-to-end anonymous-token browser-route and expiry checks remain future acceptance work.
+
+## Classroom schema/security stage in progress
+
+The database-safety feature was committed as 98f25c8. The next migration, supabase/migrations/202612170002_classroom_schema_and_security.sql, is prepared for classroom-test only at this stage. It creates quizzes/questions/choices/sessions/participants/responses with database duplicate-vote prevention, same-session/quiz/question/choice relationships, unique join codes and participant identities/nicknames, and six RLS read policies. Five private definer helpers verify permanent quiz ownership, session ownership/membership, own participation and current-question visibility without recursive policies. Their execution grants are explicit. All direct table writes are revoked; transactional host/student write RPCs are added with their later feature stages.
+
+Schema-specific types are in src/types/database.ts. The migration does not change Kanban tables/functions/policies, enable realtime publication, change environment values or add quiz/session UI behavior. Host controls, quiz locks/count completeness checks and voting transactions remain upcoming. The rollback-only test supabase/tests/classroom_schema_security.sql covers owner A/B isolation, joined/unjoined anonymous students, future-question denial, raw-write denial, duplicate voting, cross-record FK attacks, nickname/identity/code uniqueness, ended state and preservation of responses when a test Auth identity is removed.
+
+Codex ran source checks confirming six tables/RLS policies, five helpers, transaction boundaries and no existing-table alterations, plus lint/typecheck and nine auth tests. SQL engine execution of these NEW files is pending; the previous safety/compatibility files already passed student-run testing. Do not rerun the initial baseline.
+
+### Classroom schema acceptance
+
+Miguel supplied PASS screenshots for 202612170002_classroom_schema_and_security.sql and classroom_schema_security.sql in classroom-test. The six tables, constraints, owner/student boundaries and history preservation SQL checks passed; synthetic fixtures rolled back. These are student-executed results. Local lint/typecheck/build and nine auth tests also passed. No classroom schema is installed on the original production backend yet.

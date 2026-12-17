@@ -1,5 +1,31 @@
-// Existing shared profile table. Add classroom tables/RPCs alongside their migrations.
-// The website foundation does not query or modify this table.
+// Types mirror the existing profile plus the classroom schema migration.
+// Table types describe data shapes; database grants/RLS control actual access.
+type Table<Row, Insert> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Partial<Insert>;
+  Relationships: [];
+};
+
+export type Quiz = {
+  id: string; owner_id: string; title: string; version: number;
+  locked_at: string | null; created_at: string; updated_at: string;
+};
+export type Question = { id: string; quiz_id: string; prompt: string; position: number };
+export type AnswerChoice = { id: string; question_id: string; label: string; position: number };
+export type ClassroomSession = {
+  id: string; quiz_id: string; join_code: string; status: "lobby" | "live" | "ended";
+  current_question_id: string | null; revision: number;
+  created_at: string; started_at: string | null; ended_at: string | null;
+};
+export type Participant = {
+  id: string; session_id: string; auth_user_id: string | null; nickname: string; joined_at: string;
+};
+export type ClassroomResponse = {
+  id: string; session_id: string; quiz_id: string; participant_id: string;
+  question_id: string; choice_id: string; submitted_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -9,6 +35,12 @@ export type Database = {
         Update: Partial<{ id: string; email: string; name: string }>;
         Relationships: [];
       };
+      classroom_quizzes: Table<Quiz, Pick<Quiz, "owner_id" | "title"> & Partial<Omit<Quiz, "owner_id" | "title">>>;
+      classroom_questions: Table<Question, Omit<Question, "id"> & { id?: string }>;
+      classroom_answer_choices: Table<AnswerChoice, Omit<AnswerChoice, "id"> & { id?: string }>;
+      classroom_sessions: Table<ClassroomSession, Pick<ClassroomSession, "quiz_id" | "join_code"> & Partial<Omit<ClassroomSession, "quiz_id" | "join_code">>>;
+      classroom_participants: Table<Participant, Pick<Participant, "session_id" | "nickname"> & Partial<Omit<Participant, "session_id" | "nickname">>>;
+      classroom_responses: Table<ClassroomResponse, Omit<ClassroomResponse, "id" | "submitted_at"> & { id?: string; submitted_at?: string }>;
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

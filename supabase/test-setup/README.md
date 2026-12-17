@@ -42,3 +42,11 @@ After enabling anonymous sign-in only in classroom-test, run `npm run test:guest
 ### Accepted real-token result
 
 Miguel reported all PASS messages from npm run test:guest-api. Provider verification, host predicate rejection, Kanban isolation/denied creation and metadata escalation checks passed. One anonymous Auth identity remains in classroom-test. No raw tokens or production records were logged/saved/changed. Codex did not execute this remote test. Anonymous browser-route and expiry checks are not covered by this script. All SQL and API checks for this preparation stage are now accepted.
+
+## Next feature: classroom schema/security
+
+The prerequisite setup, compatibility test, six Kanban regressions and real-token guest API test have passed based on Miguel's supplied results. Do not rerun the baseline. In classroom-test SQL Editor, the next file to run is ../migrations/202612170002_classroom_schema_and_security.sql. Expected result: PASS: six classroom tables, constraints and read policies installed; direct writes denied. Then run ../tests/classroom_schema_security.sql as a separate complete query; expected result: PASS: classroom constraints, owner/student isolation and preserved history; all fixtures rolled back.
+
+These new files are prepared but have NOT yet been executed. Run each once as instructed and stop on error. The website still uses the original backend; its empty host quiz page is unchanged. Write RPCs, application management flows and realtime publication come in later feature stages.
+
+Accepted update: Miguel reports PASS for the classroom schema migration and rollback-only security test, supported by SQL Editor screenshots. Do not rerun those migrations. The next migration will add authorized quiz writes.
