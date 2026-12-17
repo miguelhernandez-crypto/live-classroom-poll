@@ -1,6 +1,8 @@
 # Classroom Live deployment
 
-Current state: local implementation and student-run isolated integration checks pass. Narrow Safari, keyboard answer selection and Wi-Fi reconnect were reported working by Miguel. GitHub push and Node 24 CI passed (student screenshots, commit 67ce865). The first Vercel build failed because the unanchored `supabase` ignore rule also excluded `src/lib/supabase`; it is now restricted to `/supabase/`. An ignore-pattern check confirms all tracked application source remains included and root SQL/local environment files remain excluded. A successful Vercel deployment and physical-device checks are pending. The original Kanban production backend/application remain unchanged.
+Current state: the separate repository is [live-classroom-poll](https://github.com/miguelhernandez-crypto/live-classroom-poll), and the website is [live-classroom-poll.vercel.app](https://live-classroom-poll.vercel.app). Miguel supplied green Node 24 CI evidence for commit 67ce865 and Vercel Ready evidence for commit 3a47801. The initial build exclusion of src/lib/supabase was fixed by restricting the database exclusion to /supabase/. The deployed backend is classroom-test. Miguel reported completing the requested computer-host/phone-student game test on 2026-12-17; exact phone/browser/network details were not supplied. Shared-production backup/migrations and final submission screenshots remain pending. The original Kanban production backend/application remain unchanged.
+
+The sections below retain the deployment procedure; repository creation, initial publication and the user-reported two-device game check are now completed as recorded above.
 
 ## 1. Separate GitHub repository
 
@@ -8,7 +10,7 @@ Create an empty repository named `live-classroom-poll` in the same GitHub accoun
 
 The source is ready in this directory. Local environment files, backups and deployment metadata are ignored. `.env.example` contains only placeholders. Never upload a database dump or administrative key.
 
-`.github/workflows/ci.yml` runs install/lint/typecheck/all local tests/build using Node 24, with nonfunctional public placeholders and no database credentials. It is prepared but not yet run on GitHub. Confirm the workflow passes before final deployment. The local tool runtime is Node 25.2.1; this workflow supplies the still-required Node 24 check.
+`.github/workflows/ci.yml` runs install/lint/typecheck/all local tests/build using Node 24, with nonfunctional public placeholders and no database credentials. Miguel supplied a successful GitHub run for commit 67ce865. Confirm the workflow passes before final deployment. The local tool runtime is Node 25.2.1; this workflow supplies the still-required Node 24 check.
 
 ## 2. Preserve the shared production baseline
 
