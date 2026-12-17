@@ -95,3 +95,11 @@ button:disabled { cursor: not-allowed; opacity: .5; }.button:disabled:hover { ba
 .host-answer-list { list-style: none; padding: 0; display: grid; gap: .8rem; margin: 1.5rem 0; }.host-answer-list li { display: flex; gap: .8rem; align-items: baseline; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }.host-answer-list li span { color: var(--indigo); font-weight: 700; }
 .session-controls { border-top: 1px solid var(--line); padding-top: 1.5rem; margin-top: 2rem; }.end-session-form { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }.end-session-form label { display: flex; align-items: center; gap: .6rem; font-size: .875rem; color: var(--muted); min-height: 44px; }.end-session-form input { width: 18px; height: 18px; accent-color: var(--indigo); }
 @media (max-width: 800px) { .host-session-grid { grid-template-columns: 1fr; }.session-code-panel { order: -1; }.session-code-panel .eyebrow { margin: 0; }.session-code { margin: .6rem 0; }.session-question, .session-code-panel { padding: 1.4rem; } }
+
+.student-join-panel { max-width: 46rem; }
+.student-join-form { display: grid; gap: .8rem; margin-top: 2rem; }
+.student-join-form label { font-weight: 700; }
+.student-join-form input { width: 100%; min-height: 3.25rem; padding: .8rem 1rem; border: 1px solid #bcc4d7; border-radius: .65rem; background: white; color: #192439; font: inherit; }
+.student-join-form #session-code { text-transform: uppercase; letter-spacing: .16em; }
+.student-join-form small { color: #59677e; }
+.student-join-form .button { margin-top: .8rem; }

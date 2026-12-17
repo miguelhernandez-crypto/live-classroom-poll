@@ -44,6 +44,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      classroom_join_session: { Args: { session_code: string; student_nickname: string }; Returns: string };
       classroom_create_session: { Args: { target_quiz: string; session_code: string; expected_quiz_version: number }; Returns: string };
       classroom_start_session: { Args: { target_session: string; expected_revision: number }; Returns: number };
       classroom_advance_session: { Args: { target_session: string; expected_revision: number }; Returns: number };

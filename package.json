@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24 <25" },
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1 --port 3001",
     "build": "next build --webpack",
@@ -15,7 +17,8 @@
     "test:guest-api": "node scripts/test-guest-auth.mjs",
     "test:quizzes": "node --test tests/quiz-validation.test.mjs",
     "use:test-backend": "node scripts/use-test-backend.mjs",
-    "test:sessions": "node --test tests/session-validation.test.mjs"
+    "test:sessions": "node --test tests/session-validation.test.mjs",
+    "test:students": "node --test tests/student-validation.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
