@@ -28,7 +28,20 @@ export async function loadQuiz(quizId: string) {
     if (result.error) throw new Error("Unable to load answer choices.");
     choices = result.data;
   }
-  return { quiz, draft: { title: quiz.title, questions: questions.map((question) => ({
+  const active = await client.from("classroom_sessions").select("id")
+    .eq("quiz_id", quiz.id).in("status", ["lobby", "live"]).maybeSingle();
+  if (active.error) throw new Error("Unable to load the active session.");
+  return { quiz, questions, choices, activeSession: active.data, draft: { title: quiz.title, questions: questions.map((question) => ({
     prompt: question.prompt, choices: choices.filter((choice) => choice.question_id === question.id).map((choice) => choice.label),
   })) } };
+}
+
+export async function loadHostSession(sessionId: string) {
+  await requireHost();
+  const client = await createClient();
+  const { data: session, error } = await client.from("classroom_sessions").select("*").eq("id", sessionId).maybeSingle();
+  if (error) throw new Error("Unable to load this session.");
+  if (!session) return null;
+  const content = await loadQuiz(session.quiz_id);
+  return content ? { session, ...content } : null;
 }

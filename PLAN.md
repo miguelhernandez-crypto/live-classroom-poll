@@ -156,3 +156,15 @@ Local lint/typecheck/build, all six quiz tests and nine auth tests passed on Nod
 ### Card 6 accepted results
 
 Miguel supplied PASS screenshots for the quiz-management migration and regression, switched the local app to classroom-test using the explicit helper, rebuilt/restarted it, disabled Confirm email in the test project, registered a second/test host, and reported successful quiz saving plus refresh/edit/save/refresh persistence. The screenshot shows the test host library. Core feature accepted. Multi-tab conflict, cross-host browser URL, mobile/keyboard and dedicated API negative checks remain final regression work; SQL tests already cover stale/outsider/guest saves. No production migration occurred.
+
+### Card 7 progress: host session lifecycle
+
+Quiz management accepted and committed as 7d229f7. Added create/resume lobby, six-character cryptographic server codes (five collision retries), start/next/end with revision checks, saved quiz freeze and editable copying. Private transition helper uses fixed operations behind three narrowly granted public RPCs; ownership is checked against provider identities. Session creation/copying lock quiz rows, transitions lock the session row, and later voting must use the same session lock. New session completeness requires one to fifty questions with two to six choices each. Old session codes remain unique and closed; no reopen/backward controls. Ending before start is supported. Repeated create resumes the existing active session.
+
+Added host session route/controls, active session links and saved/complete-draft gating before hosting. Local dirty state disables hosting, and successful saves update the tracked saved snapshot. Locked quizzes offer a copy rather than editing historical content. Server actions verify every host and validate IDs/revisions; stale controls reload saved state via revalidation. No realtime/subscription, student joining/voting or chart functionality is claimed in this feature.
+
+Local 19 tests (nine auth, six quiz, four session) plus lint/typecheck passed on Node 25.2.1. The session SQL migration/regression are prepared but not executed remotely by Codex. supabase/test-setup/02_install_and_test_sessions.sql combines them into ONE atomic install with savepoint-isolated fixtures; successful final commit keeps functions and removes only synthetic test records. Original separate migration/regression remain deployment/test sources. Parent locks, grants and bundle boundaries were statically checked. Card 7 pending SQL/browser verification/review. Full multi-client concurrency and realtime acceptance remain later stages.
+
+### Card 7 review and transition
+
+Miguel supplied the bundled SQL PASS screenshot (session controls installed/tested; fixture data rolled back), then reported the restarted browser session creation worked. He requested proceeding to student joining. Start/next/end and editable-copy browser checks remain acceptance follow-ups; their SQL simulations passed in his test project. No production change. Proceeding to card 8 under his instruction.

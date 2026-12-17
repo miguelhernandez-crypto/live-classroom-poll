@@ -14,5 +14,5 @@ export default async function QuizPage({ params, searchParams }: {
   const result = await loadQuiz(quizId);
   if (!result) notFound();
   const { saved } = await searchParams;
-  return <><Link className="text-link" href="/host/quizzes">Back to my quizzes</Link><p className="eyebrow">YOUR NEXT CONVERSATION</p><h1 className="host-title">{result.quiz.locked_at ? "View quiz" : "Edit quiz"}</h1><p className="host-intro">Changes are saved when you select Save changes.</p><QuizEditor initialDraft={result.draft} quizId={result.quiz.id} initialVersion={result.quiz.version} locked={Boolean(result.quiz.locked_at)} justSaved={saved === "1"} /></>;
+  return <><Link className="text-link" href="/host/quizzes">Back to my quizzes</Link><p className="eyebrow">YOUR NEXT CONVERSATION</p><h1 className="host-title">{result.quiz.locked_at ? "View quiz" : "Edit quiz"}</h1><p className="host-intro">Changes are saved when you select Save changes.</p><QuizEditor initialDraft={result.draft} quizId={result.quiz.id} initialVersion={result.quiz.version} locked={Boolean(result.quiz.locked_at)} justSaved={saved === "1"} activeSessionId={result.activeSession?.id} /></>;
 }

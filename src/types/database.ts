@@ -44,6 +44,11 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      classroom_create_session: { Args: { target_quiz: string; session_code: string; expected_quiz_version: number }; Returns: string };
+      classroom_start_session: { Args: { target_session: string; expected_revision: number }; Returns: number };
+      classroom_advance_session: { Args: { target_session: string; expected_revision: number }; Returns: number };
+      classroom_end_session: { Args: { target_session: string; expected_revision: number }; Returns: number };
+      classroom_copy_quiz: { Args: { target_quiz: string }; Returns: string };
       classroom_save_quiz: {
         Args: {
           quiz_payload: { title: string; questions: { prompt: string; choices: string[] }[] };

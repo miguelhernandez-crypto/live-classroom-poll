@@ -4,18 +4,24 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveQuiz } from "@/actions/classroom/quizzes";
 import type { QuizDraft, QuizActionState } from "@/lib/validation/classroom";
+import { QuizSessionActions } from "./host-session";
 
-type Props = { initialDraft: QuizDraft; quizId?: string; initialVersion?: number; locked?: boolean; justSaved?: boolean };
+type Props = { initialDraft: QuizDraft; quizId?: string; initialVersion?: number; locked?: boolean; justSaved?: boolean; activeSessionId?: string };
 type EditableQuestion = QuizDraft["questions"][number] & { key: string };
 
-export function QuizEditor({ initialDraft, quizId, initialVersion, locked = false, justSaved = false }: Props) {
+export function QuizEditor({ initialDraft, quizId, initialVersion, locked = false, justSaved = false, activeSessionId }: Props) {
   const [title, setTitle] = useState(initialDraft.title);
   // Stable local keys preserve focus when questions move. They are not database IDs.
   const [questions, setQuestions] = useState<EditableQuestion[]>(() => initialDraft.questions.map((question, index) => ({ ...question, key: `saved-${index}` })));
   const [version, setVersion] = useState(initialVersion);
+  const [savedDraft, setSavedDraft] = useState(JSON.stringify(initialDraft));
   const [state, action, pending] = useActionState<QuizActionState, FormData>(async (previous, form) => {
     const result = await saveQuiz(previous, form);
-    if (result.success && result.version) setVersion(result.version);
+    if (result.success && result.version) {
+      setVersion(result.version);
+      const submitted = form.get("payload");
+      if (typeof submitted === "string") setSavedDraft(submitted);
+    }
     return result;
   }, { message: justSaved ? "Quiz saved." : "", success: justSaved });
 
@@ -35,9 +41,10 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
 
   const draft: QuizDraft = { title, questions: questions.map(({ prompt, choices }) => ({ prompt, choices })) };
   const complete = questions.length > 0 && questions.every((question) => question.prompt.trim() && question.choices.length >= 2 && question.choices.every((choice) => choice.trim()));
+  const dirty = JSON.stringify(draft) !== savedDraft;
 
   return (
-    <form action={action} className="quiz-editor">
+    <><form action={action} className="quiz-editor">
       <input type="hidden" name="payload" value={JSON.stringify(draft)} />
       <input type="hidden" name="quizId" value={quizId ?? ""} />
       <input type="hidden" name="version" value={version ?? ""} />
@@ -77,8 +84,10 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
         <div><strong>{complete ? "Questions and choices are filled in" : "Draft in progress"}</strong><p>{complete ? "Save your latest changes." : "You can return to finish your quiz later."}</p></div>
         <button type="submit" className="button" disabled={pending}>{pending ? "Saving…" : quizId ? "Save changes" : "Save quiz"}</button>
       </div>}
-      {state.message && <p className={state.success ? "save-success" : "save-error"} role={state.success ? "status" : "alert"}>{state.message}</p>}
+      {state.message && (!dirty || !state.success) && <p className={state.success ? "save-success" : "save-error"} role={state.success ? "status" : "alert"}>{state.message}</p>}
       {state.conflict && quizId && <Link className="text-link" href={`/host/quizzes/${quizId}`} target="_blank" rel="noopener noreferrer">Open saved version in another tab</Link>}
     </form>
+    {quizId && version && <QuizSessionActions quizId={quizId} version={version} locked={locked} disabled={pending || dirty || !complete} activeSessionId={activeSessionId} />}
+    </>
   );
 }

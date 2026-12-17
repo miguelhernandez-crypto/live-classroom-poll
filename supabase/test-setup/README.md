@@ -58,3 +58,9 @@ Schema/read-security migration and SQL regression passed as reported by Miguel (
 Only after these pass, explicitly switch the local app with npm run use:test-backend, rebuild/restart, and register a test host with Confirm email OFF in classroom-test. The helper has not run and current environment still points to the original backend. Test accounts are isolated; do not expect existing Kanban credentials to authenticate on the separate test backend until you register there. No production SQL has been applied.
 
 Quiz-management update: Miguel supplied PASS screenshots for the migration and SQL regression and confirmed quiz saving/editing/refresh persistence in the test-backed website. The explicit local environment switch and test host registration have now occurred. Do not rerun the setup or earlier migrations.
+
+## Host session feature: one query
+
+Quiz SQL and browser save/edit/refresh checks are accepted (7d229f7). Next use 02_install_and_test_sessions.sql in classroom-test. It embeds the session lifecycle migration before a savepoint, then the rollback-only fixture tests, and finally rolls back to the savepoint and commits. A failure prevents successful installation; stop and share errors. On success, no duplicate standalone migration run is needed. Expected result: PASS: session controls installed and tested; all test fixtures rolled back.
+
+The source migration is ../migrations/202612170004_session_lifecycle.sql; standalone regression is ../tests/session_lifecycle.sql. The bundle was generated from those files with their outer transaction/footer statements replaced, preserving all function/test bodies. No session SQL has been executed yet by Codex. Original Kanban backend remains unchanged. After PASS, restart the classroom server in the student's own Terminal and verify host lobby/start/next/end, reload persistence, locked content and editable copies. Student admission, votes and realtime come later.

@@ -14,7 +14,8 @@
     "check:supabase": "node scripts/check-supabase.mjs",
     "test:guest-api": "node scripts/test-guest-auth.mjs",
     "test:quizzes": "node --test tests/quiz-validation.test.mjs",
-    "use:test-backend": "node scripts/use-test-backend.mjs"
+    "use:test-backend": "node scripts/use-test-backend.mjs",
+    "test:sessions": "node --test tests/session-validation.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

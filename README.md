@@ -186,3 +186,26 @@ Codex authored this feature and its tests/configuration helper. Miguel has not y
 ### Quiz management accepted verification
 
 Miguel reported PASS for quiz migration/rollback-only SQL regression and then confirmed browser saving, refresh persistence and editing/save/refresh. He ran the explicit local test-backend switch, rebuilt/restarted, turned Confirm email OFF in classroom-test and registered a test host; original shared project accounts are unchanged. These are student-run checks. Local lint/typecheck/build and 15 unit tests passed earlier. The feature is accepted for commit; remaining cross-host URL, multi-tab UI conflict, mobile/keyboard checks stay in final acceptance. Codex did not independently execute these live checks.
+
+## Host session controls: implemented, verification pending
+
+Quiz management is accepted and committed as 7d229f7 after Miguel's SQL and browser save/edit/refresh results. Host session lifecycle is now implemented locally. A complete saved quiz can create a lobby with a six-character code, resume its active session, start the first question, advance forward and end. State persists in PostgreSQL. Hosting freezes quiz content; Make editable copy produces fresh draft/question/choice IDs while keeping historical content. Another session can host the same locked quiz once the earlier session ends. No existing production tables or data are changed.
+
+Files/functions:
+
+- 202612170004_session_lifecycle.sql: public create/start/advance/end/copy functions and a private transition helper. Definer functions fix search_path, authorize ownership and restrict execution. Create/copy take the quiz lock; controls take the session lock and compare revision. The later vote function must share that lock. Completeness is checked again in PostgreSQL.
+- src/actions/classroom/sessions.ts: server-verified host actions, safe error feedback, expected-version/revision handling and up to five cryptographic code-collision retries. Redirects occur outside catch blocks. Repeated creation resumes an existing active session.
+- src/lib/classroom/join-code.ts: Node crypto.randomInt sampling over the documented unambiguous alphabet. Database uniqueness is authoritative.
+- src/lib/validation/sessions.ts: validates IDs, integer revisions/versions and only start/next/end intents; end also requires explicit form confirmation in the action.
+- src/components/classroom/host-session.tsx: lobby creation/resume/copy forms and start/next/end controls, with pending/error states. The quiz editor prevents hosting unsaved or incomplete content.
+- src/app/host/sessions/[sessionId]/page.tsx and loadHostSession: authorized persisted session/question display. Other hosts receive 404. Lobby/active/ended screens are distinct.
+
+The extra TypeScript allowImportingTsExtensions setting supports shared validators in the native Node test runner; noEmit remains enabled. Local checks passed: lint/typecheck and 19 unit tests. Tests validate revision zero vs quiz version one, malformed IDs/files/revisions, allowed controls and code format. SQL regression covers incomplete/stale quiz hosting, code collision, single active session/retry, locking, start/question order, stale controls, final-question boundary, ended-state preservation, copy editing, outsider/guest/logged-out denial and private helper restriction. A full concurrent-client race test is still pending.
+
+### One-run test setup
+
+Use only classroom-test. Copy supabase/test-setup/02_install_and_test_sessions.sql into a new SQL query and run it in full. This bundle installs the feature and executes its regression after a savepoint, then rolls back ONLY test fixtures and commits the functions. Expected final result: PASS: session controls installed and tested; all test fixtures rolled back. A failure must be reported; do not remove checks. Do not run the standalone migration again after a successful bundle. Source files remain supabase/migrations/202612170004_session_lifecycle.sql and supabase/tests/session_lifecycle.sql.
+
+The bundle has been source-checked but has not been executed against PostgreSQL yet. After its PASS, stop the older local server with Control+C, then npm start using the latest built files. Open a complete saved quiz, create a lobby, verify the six-character code, start, advance and end. Reload to confirm persistence; return to quiz and verify content is locked but its editable copy can be saved. Student joining and realtime delivery are future stages, so this acceptance is for host controls only. Do not stop/restart the server through the tool environment: its DNS cannot reach Supabase; use your own Terminal as before.
+
+Miguel explicitly switched local configuration to classroom-test and saved Confirm email OFF for host registration; original settings are backed up in ignored .env.original-backend.local. Codex has not executed a production migration or a remote host-session test. No test account password or private key is requested/logged.
