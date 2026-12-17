@@ -7,24 +7,22 @@ import { createSnapshotLoader } from "@/lib/classroom/student-sync";
 import { Leaderboard, FinalPodium } from "./leaderboard";
 import { useRoundClock } from "./use-round-clock";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { createSession, copyQuiz, controlSession } from "@/actions/classroom/sessions";
+import { createSession, controlSession } from "@/actions/classroom/sessions";
 import type { ClassroomSession, HostRoundSnapshot } from "@/types/database";
 import type { SessionActionState } from "@/lib/validation/sessions";
 
-export function QuizSessionActions({ quizId, version, locked, disabled, activeSessionId }: {
-  quizId: string; version: number; locked: boolean; disabled: boolean; activeSessionId?: string;
+export function QuizSessionActions({ quizId, version, disabled, activeSessionId }: {
+  quizId: string; version: number; disabled: boolean; activeSessionId?: string;
 }) {
   const [createState, createAction, creating] = useActionState<SessionActionState, FormData>(createSession, { message: "" });
-  const [copyState, copyAction, copying] = useActionState<SessionActionState, FormData>(copyQuiz, { message: "" });
-  return <section className="hosting-section" aria-labelledby="hosting-heading"><h2 id="hosting-heading">Bring your quiz to class</h2><p>{locked ? "This quiz is preserved for history. Host it again or make an editable copy." : "Hosting freezes the saved questions and choices. Save any changes before creating a session."}</p>
+  return <section className="hosting-section" aria-labelledby="hosting-heading"><h2 id="hosting-heading">Bring your quiz to class</h2><p>Save your edits, then host this quiz again for your next class. Previous results stay saved.</p>
     <div className="hosting-actions">
       {activeSessionId ? <Link className="button" href={`/host/sessions/${activeSessionId}`}>Resume session</Link>
-        : <form action={createAction}><input type="hidden" name="quizId" value={quizId} /><input type="hidden" name="version" value={version} /><button className="button" disabled={disabled || creating || copying}>{creating ? "Creating…" : "Create live session"}</button></form>}
-      {locked && <form action={copyAction}><input type="hidden" name="quizId" value={quizId} /><button className="button button-secondary" disabled={copying || creating}>{copying ? "Copying…" : "Make editable copy"}</button></form>}
+        : <form action={createAction}><input type="hidden" name="quizId" value={quizId} /><input type="hidden" name="version" value={version} /><button className="button" disabled={disabled || creating}>{creating ? "Creating…" : "Create live session"}</button></form>}
     </div>
+    {activeSessionId && <p className="field-help">Your current session uses the questions saved when it began. Edits apply to the next session.</p>}
     {disabled && !activeSessionId && <p className="field-help">Finish each question with at least two choices and one correct answer, then save your latest changes to host.</p>}
     {createState.message && <p className="save-error" role="alert">{createState.message}</p>}
-    {copyState.message && <p className="save-error" role="alert">{copyState.message}</p>}
   </section>;
 }
 

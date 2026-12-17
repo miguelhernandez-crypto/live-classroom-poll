@@ -14,7 +14,7 @@ export default async function HostSessionPage({ params }: { params: Promise<{ se
   const { session, quiz, questions, choices } = result;
   const index = questions.findIndex((question) => question.id === session.current_question_id);
   const current = questions[index];
-  return <><Link className="text-link" href={`/host/quizzes/${quiz.id}`}>Back to quiz</Link><p className="eyebrow">{session.status === "lobby" ? "CLASSROOM LOBBY" : session.status === "live" ? "HOST SPACE" : "SAVED SESSION"}</p><h1 className="host-title">{quiz.title}</h1>
+  return <><Link className="text-link" href={`/host/quizzes/${quiz.library_id}`}>Back to quiz</Link><p className="eyebrow">{session.status === "lobby" ? "CLASSROOM LOBBY" : session.status === "live" ? "HOST SPACE" : "SAVED SESSION"}</p><h1 className="host-title">{quiz.title}</h1>
     <div className="host-session-grid"><section className="session-question">
       {session.status === "ended" ? <><span className="question-badge">Quiz complete</span><h2>Let’s reveal the winners.</h2></> : session.status === "lobby" ? <><span className="question-badge">Ready to begin</span><h2>Your classroom starts here.</h2><p>Start the first question when you’re ready.</p><p className="field-help">{questions.length} saved questions in this quiz.</p></>
         : current ? <><span className="question-badge">Question {index + 1} of {questions.length}</span><h2>{current.prompt}</h2><ul className="host-answer-list">{choices.filter((choice) => choice.question_id === current.id).map((choice, choiceIndex) => <li key={choice.id}><span>{String.fromCharCode(65 + choiceIndex)}</span>{choice.label}</li>)}</ul></>

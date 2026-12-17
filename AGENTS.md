@@ -26,7 +26,7 @@ Keep six public prefixed application tables, plus private answer-key and round-h
 
 | Table | Required fields and relationships |
 | --- | --- |
-| classroom_quizzes | UUID id PK; owner_id FK public.users(id), deletion restricted; title; created_at; updated_at; positive version; nullable locked_at |
+| classroom_quizzes | UUID id PK; owner_id FK public.users(id), deletion restricted; title; created_at; updated_at; positive version; nullable locked_at; library_id self-FK to stable root; archived flag (one visible head per library) |
 | classroom_questions | UUID id PK; quiz_id FK quizzes; prompt; nonnegative position unique within quiz |
 | classroom_answer_choices | UUID id PK; question_id FK questions; label; nonnegative position unique within question |
 | classroom_sessions | UUID id PK; quiz_id FK quizzes; globally unique join_code; status lobby/live/ended; nullable current_question_id; revision; created_at; nullable started_at/ended_at |
@@ -39,7 +39,7 @@ Private additions: classroom_answer_keys maps question_id to its correct choice 
 
 Use database-generated UUIDs and timestamptz timestamps. Trim plain-text inputs. Limits: title 1–100, prompt 1–1,000, choice label 1–300, nickname 1–40 characters; at most 50 questions; 2–6 choices per question before hosting. Incomplete drafts may be saved. Validate counts inside transactional RPCs and simple field rules with constraints.
 
-Freeze quiz content when its first lobby is created. Offer an editable copy instead of modifying hosted content. No deletion UI in v1. Retain all session history; removing an anonymous Auth identity must not delete results.
+User scope update: the host edits/reuses ONE visible quiz entry without managing copies. Freeze only the revision referenced by a session. On editing a hosted revision, save a fresh current revision under the same library_id and archive the prior one internally; preserve all prior session/question/choice/answer-key/response relationships. Library/editor URLs stay stable, archived revisions are omitted from the library, and session pages load their exact historical revision. Draft saves update the unhosted revision in place. Save/create acquire the stable library-root lock before the current revision lock; one active session is allowed across the library. Reject stale revision IDs/versions. Remove mandatory copy UI. No deletion UI in v1. Retain all session history; removing an anonymous Auth identity must not delete results.
 
 ## Authorization and shared Auth compatibility
 

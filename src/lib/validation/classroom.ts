@@ -1,5 +1,5 @@
 export type QuizDraft = { title: string; questions: { prompt: string; choices: string[]; correctIndex?: number | null }[] };
-export type QuizActionState = { message: string; success?: boolean; version?: number; conflict?: boolean };
+export type QuizActionState = { message: string; success?: boolean; version?: number; quizId?: string; conflict?: boolean };
 
 export function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);

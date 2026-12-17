@@ -10,7 +10,7 @@ export async function saveQuiz(_previous: QuizActionState, form: FormData): Prom
   await requireHost();
   const input = readQuizSubmission(form);
   if (!input.success) return { message: input.message };
-  let result: { id: string; version: number };
+  let result: { id: string; version: number; library_id: string };
   try {
     const client = await createClient();
     const { data, error } = await client.rpc("classroom_save_quiz", {
@@ -18,7 +18,7 @@ export async function saveQuiz(_previous: QuizActionState, form: FormData): Prom
     });
     if (error || !data) {
       if (error?.code === "40001") return { message: "This quiz changed elsewhere. Your unsaved draft is still here. Open the saved version to compare before editing again.", conflict: true };
-      if (error?.code === "55000") return { message: "This quiz has been hosted and its content is locked." };
+      if (error?.code === "55000") return { message: "Unable to update this quiz right now. Reopen it and try again." };
       return { message: "Unable to save this quiz. Check your connection and host access, then try again." };
     }
     result = data;
@@ -26,7 +26,8 @@ export async function saveQuiz(_previous: QuizActionState, form: FormData): Prom
     return { message: "Unable to reach your classroom. Your unsaved draft is still here." };
   }
   revalidatePath("/host/quizzes");
-  revalidatePath(`/host/quizzes/${result.id}`);
-  if (!input.quizId) redirect(`/host/quizzes/${result.id}?saved=1`);
-  return { message: "Quiz saved.", success: true, version: result.version };
+  revalidatePath(`/host/quizzes/${result.library_id}`);
+  if (input.quizId) revalidatePath(`/host/quizzes/${input.quizId}`);
+  if (!input.quizId) redirect(`/host/quizzes/${result.library_id}?saved=1`);
+  return { message: "Quiz saved.", success: true, version: result.version, quizId: result.id };
 }

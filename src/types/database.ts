@@ -8,7 +8,7 @@ type Table<Row, Insert> = {
 };
 
 export type Quiz = {
-  id: string; owner_id: string; title: string; version: number;
+  id: string; library_id: string; archived: boolean; owner_id: string; title: string; version: number;
   locked_at: string | null; created_at: string; updated_at: string;
 };
 export type Question = { id: string; quiz_id: string; prompt: string; position: number };
@@ -76,7 +76,7 @@ export type Database = {
           quiz_payload: { title: string; questions: { prompt: string; choices: string[]; correctIndex?: number | null }[] };
           target_quiz: string | null; expected_version: number | null;
         };
-        Returns: { id: string; version: number };
+        Returns: { id: string; version: number; library_id: string };
       };
     };
     Enums: { [_ in never]: never };

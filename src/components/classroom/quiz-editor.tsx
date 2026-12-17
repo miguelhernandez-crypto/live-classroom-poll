@@ -6,19 +6,21 @@ import { saveQuiz } from "@/actions/classroom/quizzes";
 import type { QuizDraft, QuizActionState } from "@/lib/validation/classroom";
 import { QuizSessionActions } from "./host-session";
 
-type Props = { initialDraft: QuizDraft; quizId?: string; initialVersion?: number; locked?: boolean; justSaved?: boolean; activeSessionId?: string };
+type Props = { initialDraft: QuizDraft; quizId?: string; initialVersion?: number; libraryId?: string; hasHistory?: boolean; justSaved?: boolean; activeSessionId?: string };
 type EditableQuestion = QuizDraft["questions"][number] & { key: string };
 
-export function QuizEditor({ initialDraft, quizId, initialVersion, locked = false, justSaved = false, activeSessionId }: Props) {
+export function QuizEditor({ initialDraft, quizId, initialVersion, libraryId, hasHistory = false, justSaved = false, activeSessionId }: Props) {
   const [title, setTitle] = useState(initialDraft.title);
   // Stable local keys preserve focus when questions move. They are not database IDs.
   const [questions, setQuestions] = useState<EditableQuestion[]>(() => initialDraft.questions.map((question, index) => ({ ...question, key: `saved-${index}` })));
+  const [currentQuizId, setCurrentQuizId] = useState(quizId);
   const [version, setVersion] = useState(initialVersion);
   const [savedDraft, setSavedDraft] = useState(JSON.stringify({ title: initialDraft.title, questions: initialDraft.questions.map(({ prompt, choices, correctIndex }) => ({ prompt, choices, correctIndex: correctIndex ?? null })) }));
   const [state, action, pending] = useActionState<QuizActionState, FormData>(async (previous, form) => {
     const result = await saveQuiz(previous, form);
     if (result.success && result.version) {
       setVersion(result.version);
+      if (result.quizId) setCurrentQuizId(result.quizId);
       const submitted = form.get("payload");
       if (typeof submitted === "string") setSavedDraft(submitted);
     }
@@ -46,10 +48,10 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
   return (
     <><form action={action} className="quiz-editor">
       <input type="hidden" name="payload" value={JSON.stringify(draft)} />
-      <input type="hidden" name="quizId" value={quizId ?? ""} />
+      <input type="hidden" name="quizId" value={currentQuizId ?? ""} />
       <input type="hidden" name="version" value={version ?? ""} />
-      {locked && <p className="availability-notice" role="status">This quiz has been hosted. Its content is saved permanently for session history and cannot be edited.</p>}
-      <fieldset disabled={pending || locked} className="editor-fields">
+      {hasHistory && <p className="availability-notice" role="status">Edit and reuse this quiz for your next class. Previous sessions keep their original questions, answers and scores.</p>}
+      <fieldset disabled={pending} className="editor-fields">
         <section className="editor-card">
           <label htmlFor="quiz-title" className="form-label">Quiz title</label>
           <input id="quiz-title" className="form-input" value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={100} placeholder="For example, Introduction to web development" />
@@ -81,14 +83,14 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
         ))}
         <button type="button" className="button button-secondary add-question" disabled={questions.length >= 50} onClick={() => setQuestions((current) => [...current, { key: crypto.randomUUID(), prompt: "", choices: ["", ""], correctIndex: null }])}>Add question</button>
       </fieldset>
-      {!locked && <div className="editor-save">
+      <div className="editor-save">
         <div><strong>{complete ? "Questions and choices are filled in" : "Draft in progress"}</strong><p>{complete ? "Save your latest changes." : "You can return to finish your quiz later."}</p></div>
         <button type="submit" className="button" disabled={pending}>{pending ? "Saving…" : quizId ? "Save changes" : "Save quiz"}</button>
-      </div>}
+      </div>
       {state.message && (!dirty || !state.success) && <p className={state.success ? "save-success" : "save-error"} role={state.success ? "status" : "alert"}>{state.message}</p>}
-      {state.conflict && quizId && <Link className="text-link" href={`/host/quizzes/${quizId}`} target="_blank" rel="noopener noreferrer">Open saved version in another tab</Link>}
+      {state.conflict && quizId && <Link className="text-link" href={`/host/quizzes/${libraryId ?? quizId}`} target="_blank" rel="noopener noreferrer">Open saved version in another tab</Link>}
     </form>
-    {quizId && version && <QuizSessionActions quizId={quizId} version={version} locked={locked} disabled={pending || dirty || !complete} activeSessionId={activeSessionId} />}
+    {currentQuizId && version && <QuizSessionActions quizId={currentQuizId} version={version} disabled={pending || dirty || !complete} activeSessionId={activeSessionId} />}
     </>
   );
 }

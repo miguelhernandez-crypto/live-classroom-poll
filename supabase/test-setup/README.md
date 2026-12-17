@@ -80,3 +80,7 @@ After bundle 04 passes, run all of `05_install_and_test_timed_rounds.sql` once i
 ## Speed scores and leaderboard bundle
 
 After bundle 05, run all of `06_install_and_test_speed_leaderboard.sql` once in classroom-test. Expected: `PASS: speed points, early finish and leaderboards installed and tested; all test fixtures rolled back.` Installation persists; synthetic fixtures are rolled back under a savepoint. Migration 008 and `../tests/speed_leaderboard.sql` are the source files. Existing games retain flat scoring; create a new session to use speed scoring. Reuse the quiz without a new copy if its answer keys already exist. Three isolated student identities are needed to see all three podium places; one/two-player games show only actual winners.
+
+## Reusable editable library
+
+After bundle 06, run `07_install_and_test_reusable_quizzes.sql` once in classroom-test. Expected: `PASS: editable reusable quizzes installed and tested; all test fixtures rolled back.` Migration 009 and `../tests/reusable_quiz_library.sql` are the sources. The library becomes editable after hosting, while session revisions/history stay intact. Restart/reload the app, edit/save the existing quiz directly and reuse it for the next class; mandatory copying is removed. Prior independently created quiz cards remain separate. Fixture tests verify history/answer-key/score preservation, one visible entry, active resume across revisions, stale-version protection and isolation. Earlier stage lock/copy tests are superseded by this behavior.
