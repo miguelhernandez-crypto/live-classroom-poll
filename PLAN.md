@@ -1,6 +1,6 @@
 # Project 2 implementation plan
 
-Status: documentation and website foundation approved/committed (75bb1e4 and 8b790ad). Host authentication accepted after student-reported live login, refresh persistence, logout/protected-route, and Kanban regression checks. Next: isolated database preparation. No database migrations/settings changes or deployment.
+Status: documentation and website foundation approved/committed (75bb1e4 and 8b790ad). Host authentication accepted after student-reported live login, refresh persistence, logout/protected-route, and Kanban regression checks. Isolated database safety/guest compatibility passed student-run SQL and real-token tests. Next: classroom schema/security. Original shared backend/settings and application environment remain unchanged; no deployment.
 
 ## Baseline and architecture
 
@@ -52,7 +52,7 @@ Each row is one manual task card. Completion requires its checks, student review
 | [x] | 1. Document requirements and safeguards: record architecture/schema/rules | AGENTS, PLAN, README reviewed; optional scope excluded; Project 1 untouched | docs: define classroom requirements and architecture |
 | [x] | 2. Create separate application foundation: reuse framework/client/config | Independent app runs; Node 24/checks configured; no Kanban features or secrets copied | chore: establish classroom application |
 | [x] | 3. Verify host authentication: adapt branding/redirects/protection | Existing credentials, logout, and permanent-host guards work | feat: reuse host authentication |
-| [ ] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
+| [x] | 4. Prepare database safety and guest compatibility: isolated baseline and trigger exception | Anonymous identity succeeds without Kanban profile; permanent profiles and existing SQL regressions pass | fix: support classroom guest identities safely |
 | [ ] | 5. Add classroom schema and permissions: six tables, constraints, RLS/RPC boundaries | Ownership, outsider, guest, direct-write denial and FK tests pass; five old tables intact | feat: add classroom database security |
 | [ ] | 6. Build persistent quiz editor: questions, choices, drafts, version checks | Reload persistence, completeness checks, and ownership tests pass | feat: create and save multiple-choice quizzes |
 | [ ] | 7. Build session lifecycle: lock/copy quiz, lobby/codes/start/next/end | Unique codes, owner-only controls, stale-action rejection, immutable history | feat: manage classroom session lifecycle |
@@ -66,7 +66,7 @@ Each row is one manual task card. Completion requires its checks, student review
 | [ ] | 15. Deploy and verify two devices | Separate public Vercel app works; physical-device realtime and Kanban regression recorded | chore: deploy and verify classroom application |
 | [ ] | 16. Finalize documentation/evidence | Setup, schema, public URLs, contribution record and requirement evidence accurate | docs: finalize classroom setup and contribution record |
 
-Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 4, database safety and guest compatibility. Host authentication accepted by the student. Foundation commit: 8b790ad. Lint/typecheck/webpack build, nine validation/access tests, HTTP route/redirect checks and real multipart invalid-form submissions pass on Node 25.2.1. Tool-run Supabase checks failed with DNS ENOTFOUND. The student subsequently ran the diagnostic in their own Terminal (both endpoints HTTP 200), then reported successful live login, refresh persistence, logout/protected-route checks and continued Kanban operation. These are student-reported results, not automated authenticated-session tests. Registration, explicit expiry/anonymous-JWT integration, and Node 24 checks remain pending.
+Phases: foundation 1–3; database/security 4–5; quizzes/sessions 6–7; student participation 8–9; realtime/results 10–11; history/design 12–13; acceptance/deployment 14–16. Current card: 5, classroom schema and permissions. Host authentication accepted by the student. Foundation commit: 8b790ad. Lint/typecheck/webpack build, nine validation/access tests, HTTP route/redirect checks and real multipart invalid-form submissions pass on Node 25.2.1. Tool-run Supabase checks failed with DNS ENOTFOUND. The student subsequently ran the diagnostic in their own Terminal (both endpoints HTTP 200), then reported successful live login, refresh persistence, logout/protected-route checks and continued Kanban operation. These are student-reported results, not automated authenticated-session tests. Registration, explicit expiry/anonymous-JWT integration, and Node 24 checks remain pending.
 
 ## Testing and debugging
 
@@ -122,3 +122,19 @@ Project 2 deadline, full rubric/demo length, class size, actual Supabase setting
 No correct-answer grading, student aggregate results, deletion UI, anonymous-account cleanup, or history expiry in v1. Duplicate prevention is per identity, not per physical person; clearing browser storage permits a new identity. Existing host credentials are shared, browser login across distinct site domains is not.
 
 Sources checked during planning: https://supabase.com/docs/guides/auth/auth-anonymous ; https://supabase.com/docs/guides/realtime/postgres-changes ; https://supabase.com/docs/guides/auth/rate-limits .
+
+### Card 4 history: isolated database safety (superseded by final results below)
+
+Student screenshot confirms classroom-test is healthy (cgwzwbcpkzszvgxjsajj). Prepared supabase/test-setup/01_kanban_baseline.sql with empty-project guards and atomic installation, source hashes and six copied Project 1 regression files. Prepared 202612170001_anonymous_auth_compatibility.sql and anonymous_auth_compatibility.sql. Static source-preservation/function-diff checks pass. No SQL execution, test API identities, Auth settings change, environment switch, shared backend change or backup has occurred. Next user action: run the entire guarded baseline in classroom-test SQL Editor and report the result. Remaining card acceptance: migration, isolated SQL regressions, real-token/API checks and review before commit. Host authentication commit: 69f5b8f.
+
+### Student-reported test database results
+
+The student reports PASS for the complete guarded baseline, anonymous Auth compatibility migration, and anonymous_auth_compatibility.sql in classroom-test. The compatibility test reports its fixtures rolled back. These are student-run SQL Editor results, not Codex-executed database tests. Next: six copied Kanban regressions, beginning with stage4_security.sql, followed by real-token/API checks. No shared production migration or application environment change has been reported.
+
+### Kanban regression results and final card 4 check (preparation history)
+
+Student reports PASS for all six copied regressions in classroom-test: stage4_security, stage6_boards, stage7_columns, stage8_cards, stage9_movement, stage10_members. Screenshots show the corresponding PASS results and rollback statements. Prepared scripts/test-guest-auth.mjs and npm run test:guest-api for the remaining ordinary-token check. That script is fixed to the test project, prompts for its publishable key, creates one anonymous test identity, verifies provider identity/host guard, checks denied profile/board creation and no visible Kanban rows, and tests metadata escalation. It has NOT been executed remotely. Next: enable anonymous sign-in only in classroom-test, then run the test from the student's Terminal. Production/app environment still unchanged. Card 4 remains incomplete pending API results and review.
+
+### Card 4 accepted results
+
+Miguel provided the complete PASS output of npm run test:guest-api after enabling anonymous sign-in only in classroom-test. The provider-issued identity remained anonymous and failed the host predicate; its authenticated token could not read Kanban rows or create a profile/board; editable metadata did not grant host/Kanban permissions. Combined with the guest SQL regression and all six populated-fixture Kanban regressions, card 4 is complete. One anonymous Auth identity remains in the test project; no tokens were logged/saved. API reads supplement populated-fixture SQL checks and do not independently prove populated-row isolation. A full anonymous-token browser route/expiry test remains a later acceptance check. These are student-executed results. No original backend migration or application environment change occurred. No production backup is claimed; that remains required before later shared deployment.

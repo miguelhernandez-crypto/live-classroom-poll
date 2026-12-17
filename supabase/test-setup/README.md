@@ -1,0 +1,44 @@
+# Isolated database preparation
+
+Target: **classroom-test**, reference `cgwzwbcpkzszvgxjsajj`, as shown in the student's dashboard screenshot. This is a separate empty project inside the same organization. Supabase's main-branch PRODUCTION badge does not mean it is the existing Kanban project; verify the project name/reference each time.
+
+Do not run these setup/test files in the existing Kanban project. Do not change either application's environment values yet. The currently running classroom app still uses the original backend and existing host accounts.
+
+## Run order in the test project's SQL Editor
+
+Use the postgres role. Run each complete file separately, without selecting a subset. Never remove a guard/check to make an error disappear.
+
+1. `01_kanban_baseline.sql`: run once in the empty test project. It combines Project 1's six original migrations into one transaction. Only their outer transaction boundaries were replaced; schema, functions, RLS and grants are preserved. Existing public tables, Auth users or the profile function cause refusal. Success: `PASS: empty test project baseline installed; no production data copied.`
+2. `../migrations/202612170001_anonymous_auth_compatibility.sql`: change the test project's profile function to skip provider-marked anonymous identities. Success: `PASS: anonymous Auth compatibility installed; existing email behavior preserved.`
+3. `../tests/anonymous_auth_compatibility.sql`: simulate anonymous/permanent identities with temporary fixtures. Success: `PASS: guest isolation and permanent profile compatibility; all fixtures rolled back.`
+4. Run each copied original regression in `regression/`, separately in this order: stage4_security.sql, stage6_boards.sql, stage7_columns.sql, stage8_cards.sql, stage9_movement.sql, stage10_members.sql. Each file ends with ROLLBACK and its own PASS message. These cover the existing profile, board, column, card, ordering and membership behavior.
+
+If an error occurs, stop and share the error text. Do not rerun setup or remove ROLLBACK. If the SQL session remains in an aborted transaction, issue ROLLBACK before retrying a corrected test.
+
+The baseline installs empty Kanban-shaped tables here solely to reproduce the shared-backend environment. It copies no production accounts, boards or cards. It does not add the six classroom tables; those belong to the next stage. `source-manifest.json` records original migration SHA-256 hashes for provenance; regressions are original files with a test-only comment prepended.
+
+## What the compatibility migration changes
+
+It replaces only `private.sync_auth_profile()`. The authoritative `auth.users.is_anonymous` field controls the early return. Permanent-email creation/synchronization and execute restrictions remain unchanged. No tables, policies, existing records or Auth settings are changed by this migration. Raw user metadata cannot grant the anonymous exception.
+
+The test checks anonymous insert/metadata update without a Kanban profile, permanent insert/name/email synchronization, rejection of permanent identities without email, no guest Kanban reads/raw writes/board creation/rename, existing host board creation, conversion compatibility and preserved trigger execution restrictions.
+
+SQL fixtures are not actual provider-issued identities/tokens. The Auth API must also be tested before approval: enable anonymous sign-in **only in classroom-test after the SQL checks pass**, then verify real anonymous identity creation and Kanban access denial with ordinary tokens. An isolated app/API client must use the test project's public URL/key; do not replace the live app's environment configuration without a separate explicit environment switch. Miguel subsequently ran the real-token test successfully; see the results below.
+
+## Production remains unchanged
+
+Do not apply this baseline to production. Before any later shared-backend deployment: capture a restorable database backup/schema baseline, finish the isolated SQL/API regression checks, review the migration, and then apply only the reviewed compatibility/new classroom migrations. Never reset the backend or rerun Project 1 initialization. A production rollback must first disable anonymous admission/sign-in before restoring the old email-only function. No production migration is authorized by these test instructions.
+
+## Evidence
+
+Files prepared and statically reviewed locally. No PostgreSQL engine/CLI is installed in the tool environment, and its external DNS is unavailable. No remote SQL was executed by Codex. The student subsequently reports PASS for baseline, compatibility migration, guest SQL regression and all six original regressions. Screenshots confirm the Kanban regression PASS messages. Codex did not execute those queries. Miguel also provided a successful real-token check; see below.
+
+Reference: https://supabase.com/docs/guides/auth/auth-anonymous
+
+## Final ordinary-token check
+
+After enabling anonymous sign-in only in classroom-test, run `npm run test:guest-api` from this repository in your own Terminal. Paste only the test project's publishable key when prompted. The script fixes the URL to this test project and does not use application environment files. It creates one anonymous Auth identity, checks real-token permissions and the permanent-host predicate, and tests metadata escalation. Identity persists in test Auth users; no cleanup/deletion is performed. No actual run is claimed until the student provides output. A full anonymous-token browser route test is not covered by invoking the predicate directly.
+
+### Accepted real-token result
+
+Miguel reported all PASS messages from npm run test:guest-api. Provider verification, host predicate rejection, Kanban isolation/denied creation and metadata escalation checks passed. One anonymous Auth identity remains in classroom-test. No raw tokens or production records were logged/saved/changed. Codex did not execute this remote test. Anonymous browser-route and expiry checks are not covered by this script. All SQL and API checks for this preparation stage are now accepted.

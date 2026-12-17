@@ -11,7 +11,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test:auth": "node --test tests/auth-validation.test.mjs tests/host-access.test.mjs",
-    "check:supabase": "node scripts/check-supabase.mjs"
+    "check:supabase": "node scripts/check-supabase.mjs",
+    "test:guest-api": "node scripts/test-guest-auth.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",

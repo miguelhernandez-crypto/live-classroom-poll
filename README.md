@@ -2,7 +2,7 @@
 
 Project 2 for Miguel Hernandez's Web Development final: a real-time classroom quiz application in development built with Codex assistance.
 
-**Current status:** public website foundation plus host authentication are implemented. Login/registration forms, local logout, a protected /host/quizzes page and anonymous-user guards are present. The student verified live login using existing Kanban credentials, persistence after refresh, logout/protected-route behavior and continued Kanban operation. The tool environment cannot resolve external hostnames, but the student-run Terminal diagnostic reached Supabase successfully. Student joining, quiz management, voting, realtime and history are still upcoming. No migrations, provider settings changes or deployment occurred. Documentation and website foundation were committed as 75bb1e4 and 8b790ad; authentication was accepted after student testing and is ready for its feature commit.
+**Current status:** public website foundation plus host authentication are implemented. Login/registration forms, local logout, a protected /host/quizzes page and anonymous-user guards are present. The student verified live login using existing Kanban credentials, persistence after refresh, logout/protected-route behavior and continued Kanban operation. The tool environment cannot resolve external hostnames, but the student-run Terminal diagnostic reached Supabase successfully. Student joining, quiz management, voting, realtime and history are still upcoming. No migrations have been executed by Codex, provider settings changed by Codex, or deployment performed. Miguel executed the isolated baseline, compatibility migration, guest SQL test, six original Kanban regressions and real-token guest API script successfully in classroom-test. Only that test project has the compatibility change and anonymous sign-in enabled. Documentation and website foundation were committed as 75bb1e4 and 8b790ad; authentication was committed as 69f5b8f; isolated database safety has now passed student testing.
 
 - [Development instructions and database contract](AGENTS.md)
 - [Implementation plan, task cards, testing, and deployment procedure](PLAN.md)
@@ -32,7 +32,7 @@ Checks: npm run lint, npm run typecheck, npm run build. Existing dependencies we
 
 Authentication requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. This local checkout now has those two public settings copied from Project 1 into ignored .env.local; no administrative keys were copied. For a fresh checkout, copy .env.example to .env.local and fill in the existing project URL/publishable key. Restart/rebuild after environment changes. Never commit .env.local. Host cookies use classroom-host-auth consistently in browser/server/proxy clients, isolating this application from Kanban even on the same localhost hostname. Student auth will use separate storage in its own feature. Existing hosts log in separately on the new domain. Keep the existing six-character password minimum and Confirm email OFF; no provider settings were changed.
 
-Database setup must distinguish an existing production backend from a fresh test backend. Production already has Project 1's schema: never rerun its initial migrations or reset that database. Fresh isolated testing requires that prerequisite schema plus synthetic records. New migration filenames and exact commands will be documented only when implemented and verified.
+Database setup must distinguish an existing production backend from a fresh test backend. Production already has Project 1's schema: never rerun its initial migrations or reset that database. Fresh isolated testing requires that prerequisite schema plus synthetic records. The isolated preparation procedure is now in supabase/test-setup/README.md. The first file is test-setup/01_kanban_baseline.sql; the compatibility migration is migrations/202612170001_anonymous_auth_compatibility.sql. SQL execution has not been verified yet.
 
 The existing Auth profile trigger rejects users without email. A reviewed migration must safely bypass Kanban profile creation for anonymous identities before enabling anonymous sign-ins. Existing permanent profiles must continue to synchronize. See PLAN.md for isolated verification, backup, deployment and recovery steps.
 
@@ -53,7 +53,7 @@ Quizzes become immutable when first hosted; an editable copy supports later chan
 
 ## Validation evidence
 
-Documentation checks passed for the original three documents, six schema entities, 16 task cards and links. Website lint and TypeScript checks passed. The production webpack build passed, prerendering /, /login, /join and the not-found page. HTTP checks verified 200 responses, expected page content, served CSS including mobile rules, and a 404 response for an unknown route. These checks ran on Node.js 25.2.1 because Node 24 was not installed; a Node 24 run remains pending. Browser automation reported no connected browsers, so visual desktop/mobile and keyboard checks remain pending. No application unit tests were added for this static foundation. SQL, ordinary-token security and physical-device realtime checks remain pending. PLAN.md specifies the testing order and exact two-device scenario. Do not interpret planned checklists as completed verification.
+Documentation checks passed for the original three documents, six schema entities, 16 task cards and links. Website lint and TypeScript checks passed. The production webpack build passed, prerendering /, /login, /join and the not-found page. HTTP checks verified 200 responses, expected page content, served CSS including mobile rules, and a 404 response for an unknown route. These checks ran on Node.js 25.2.1 because Node 24 was not installed; a Node 24 run remains pending. Browser automation reported no connected browsers, so visual desktop/mobile and keyboard checks remain pending. No application unit tests were added for this static foundation. At the foundation stage, SQL and ordinary-token checks were pending; later isolated SQL/guest-token results are recorded below. Physical-device realtime testing is still pending. PLAN.md specifies the testing order and exact two-device scenario. Do not interpret planned checklists as completed verification.
 
 ## Contributions
 
@@ -66,7 +66,8 @@ Documentation checks passed for the original three documents, six schema entitie
 - Installed dependencies and ran lint, typecheck, production build and HTTP checks.
 - Implemented host authentication by adapting Project 1 validation, forms, logout and proxy code; added permanent-host guards, isolated host cookies, protected host layout and an empty quiz-space page.
 - Added three host-access unit tests alongside six reused validation tests and a read-only Supabase diagnostic.
-- Has not implemented quizzes, session logic, realtime, migrations or deployment.
+- Prepared an atomic empty-project Kanban prerequisite baseline, a narrowly scoped anonymous-profile compatibility migration, a new SQL isolation regression and copied original regressions with source hashes. Static preservation checks passed; no remote SQL execution occurred.
+- Has not implemented quizzes, session logic, realtime or deployment.
 
 ### Miguel Hernandez
 
@@ -114,4 +115,30 @@ Local logout uses Supabase scope local: it ends this classroom session without s
 
 Files/functions: src/actions/auth.ts validates input, invokes provider password auth, handles expected failures and redirects outside catch blocks. src/components/auth/auth-form.tsx uses React action state for pending/error feedback without returning passwords. src/lib/validation/auth.ts is reused validation; src/lib/validation/host.ts checks permanent identity. require-host.ts verifies the user on the server once per render. src/proxy.ts covers login/register/host routes; its helper refreshes cookies and marks responses private/no-store. The protected host layout and page both require a host. logout-button.tsx reports sign-out failures rather than pretending logout succeeded.
 
-Run npm run test:auth and npm run check:supabase alongside lint/typecheck/build. The diagnostic reads public configuration and checks provider settings/health without creating accounts or printing keys. In the current tool environment it fails with ENOTFOUND, even with network access requested. If sign-in cannot reach Supabase, try the diagnostic and run the website from your own Terminal; verify project status/URL and network DNS before changing any authentication settings. The student subsequently verified existing-account login, persistence after refresh, logout/protected-route behavior and Kanban operation using their own Terminal server. Live registration, expired-token recovery and anonymous-JWT integration rejection remain unverified. No automatic accounts were created for testing.
+Run npm run test:auth and npm run check:supabase alongside lint/typecheck/build. The diagnostic reads public configuration and checks provider settings/health without creating accounts or printing keys. In the current tool environment it fails with ENOTFOUND, even with network access requested. If sign-in cannot reach Supabase, try the diagnostic and run the website from your own Terminal; verify project status/URL and network DNS before changing any authentication settings. The student subsequently verified existing-account login, persistence after refresh, logout/protected-route behavior and Kanban operation using their own Terminal server. Live registration, expired-token recovery and anonymous-JWT integration rejection remain unverified. No host accounts were created automatically for auth testing; the later guest API test created one anonymous identity only in classroom-test.
+
+## Isolated database preparation status
+
+The student's screenshot confirms a healthy separate classroom-test project, reference cgwzwbcpkzszvgxjsajj. The existing app still points at the original backend; .env.local was not changed for testing. See [test-only SQL instructions](supabase/test-setup/README.md) for the guarded baseline, compatibility migration and regression run order.
+
+Codex statically checked all six baseline migration bodies against Project 1, verified their hashes and six unchanged copied regression bodies, confirmed one outer baseline transaction/early empty-project guard, and compared the compatibility function to the original: only the anonymous-identity early return changes. These are source checks, not PostgreSQL execution. All isolated compatibility/Kanban SQL checks and the real-token guest API check now pass, based on Miguel’s results. Backup and shared production changes remain pending. The authentication commit is 69f5b8f; the database-safety feature is accepted for its commit.
+
+### Isolated SQL results reported by the student
+
+- classroom-test baseline: PASS; empty Kanban prerequisite structure installed.
+- Anonymous Auth compatibility migration: PASS.
+- Guest isolation/permanent profile compatibility regression: PASS; temporary fixtures rolled back.
+- Six original Kanban regressions: all PASS, reported by Miguel with SQL Editor screenshots (security, boards, columns, cards, ordering, membership).
+- Provider-issued anonymous-token/API checks: PASS, full output provided by Miguel after running npm run test:guest-api in his Terminal.
+
+These results were reported by Miguel from Supabase SQL Editor. Codex has not executed remote SQL. The original production project and app environment remain unchanged by this stage.
+
+### Real-token test preparation
+
+Added npm run test:guest-api. This is a manual integration check, not part of the offline unit suite. First enable anonymous sign-in only in classroom-test; then run from the project directory in your own Terminal and enter that project's sb_publishable_ key when prompted. No secret key, account password or environment-file change is needed. The script hardcodes the confirmed test URL and never loads .env.local. A wrong project's key should fail provider authorization against that fixed URL.
+
+It creates one real anonymous test identity (which remains in the test project's Auth users), keeps tokens only in memory, verifies anonymous identity and the permanent-host predicate, checks no visible Kanban rows and denied profile/board creation, updates user-editable metadata and repeats the access checks. Each run creates another anonymous identity; do not run repeatedly after a failure without reviewing its message. Empty-row API checks supplement rather than replace the populated-fixture SQL checks. The host guard predicate is exercised with a provider-verified identity; a complete anonymous-JWT browser route test remains separate. Miguel subsequently provided all four PASS messages from a real run. One anonymous test identity remains; production configuration/data was not used or changed.
+
+### Database-safety acceptance
+
+Miguel supplied all PASS lines for real anonymous sign-in/provider verification, rejection by the application host predicate, denied Kanban reads/profile/board creation, and metadata escalation rejection. Together with the seven SQL regression files (guest compatibility plus six original Kanban tests), this completes the isolated database-safety feature. Anonymous sign-in is enabled only in classroom-test. Codex prepared the files and local checks; Miguel ran the SQL/API checks and configured the test project. No independent student source edits were reported. End-to-end anonymous-token browser-route and expiry checks remain future acceptance work.

@@ -1,0 +1,30 @@
+{
+  "source_project": "../kanban-board",
+  "purpose": "test-only prerequisite schema; never production setup",
+  "migrations": [
+    {
+      "source": "202612140001_schema_and_security.sql",
+      "sha256": "a270b26fa789e7d9a524a94aad55c01b78e918dc795f330c654898d7537d2285"
+    },
+    {
+      "source": "202612150002_board_management.sql",
+      "sha256": "29fe5f840befc646e289f2148b373e7a93d50126e75e5ba3eb8b3831f2fe29b3"
+    },
+    {
+      "source": "202612150003_column_management.sql",
+      "sha256": "d6dbbf3a26ef954913aa02bc843ddbee0985f9283d4ffc82a5a5f6aebed6a018"
+    },
+    {
+      "source": "202612150004_card_management.sql",
+      "sha256": "503b791ad86e5af591b8e242ad3043511cb061cd9efd1e4094f03a362140142f"
+    },
+    {
+      "source": "202612150005_card_movement.sql",
+      "sha256": "8d9a521ce8465d39f06aa0056b39262fbe33a3ceb33ba593263540edaa71e6b2"
+    },
+    {
+      "source": "202612150006_board_members.sql",
+      "sha256": "16a9308e225a70d9ec4ac70ba86989401e56a392ac582f8efaaa4970735bc8e8"
+    }
+  ]
+}
