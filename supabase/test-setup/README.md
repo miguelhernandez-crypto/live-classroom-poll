@@ -76,3 +76,7 @@ After admission, run `04_install_and_test_student_live.sql` once in classroom-te
 ## Approved timed-game scope
 
 After bundle 04 passes, run all of `05_install_and_test_timed_rounds.sql` once in classroom-test. It installs migration 007 and rolls back only synthetic fixtures. Expected: `PASS: 30-second rounds, correct answers and points installed and tested; all test fixtures rolled back.` No guessed keys or scores are applied to existing records. Old hosted quizzes require Make editable copy, correct-choice selection and save before creating a new timed game. Earlier stage-specific regressions assume their original untimed rules; `../tests/timed_scoring.sql` verifies the new deadline/scoring contract.
+
+## Speed scores and leaderboard bundle
+
+After bundle 05, run all of `06_install_and_test_speed_leaderboard.sql` once in classroom-test. Expected: `PASS: speed points, early finish and leaderboards installed and tested; all test fixtures rolled back.` Installation persists; synthetic fixtures are rolled back under a savepoint. Migration 008 and `../tests/speed_leaderboard.sql` are the source files. Existing games retain flat scoring; create a new session to use speed scoring. Reuse the quiz without a new copy if its answer keys already exist. Three isolated student identities are needed to see all three podium places; one/two-player games show only actual winners.

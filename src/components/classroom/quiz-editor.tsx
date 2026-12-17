@@ -76,7 +76,7 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
               </div>
             ))}
             <button type="button" className="text-link" disabled={question.choices.length >= 6} onClick={() => updateQuestion(index, { choices: [...question.choices, ""] })}>Add answer choice</button>
-            <p className="field-help">Each question needs 2–6 choices and one marked correct answer before hosting. Students get 30 seconds and earn 1,000 points for a correct answer. You can save fewer while drafting.</p>
+            <p className="field-help">Each question needs 2–6 choices and one marked correct answer before hosting. Students get up to 30 seconds. Faster correct answers earn more points (500–1,000). You can save fewer while drafting.</p>
           </section>
         ))}
         <button type="button" className="button button-secondary add-question" disabled={questions.length >= 50} onClick={() => setQuestions((current) => [...current, { key: crypto.randomUUID(), prompt: "", choices: ["", ""], correctIndex: null }])}>Add question</button>

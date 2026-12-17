@@ -129,3 +129,26 @@ button:disabled { cursor: not-allowed; opacity: .5; }.button:disabled:hover { ba
  .correct-choice-control { grid-column: 2; }
  .choice-editor-row > button { grid-column: 3; grid-row: auto; }
 }
+
+.class-leaderboard { margin: 1.5rem 0; min-width: 0; }
+.class-leaderboard h2, .final-results h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+.leaderboard-scroll { overflow-x: auto; }
+.class-leaderboard table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.class-leaderboard th, .class-leaderboard td { padding: .8rem .6rem; text-align: left; border-bottom: 1px solid #dce1ed; overflow-wrap: anywhere; }
+.class-leaderboard thead { background: #f1f0ff; color: #413987; }
+.class-leaderboard td:last-child, .class-leaderboard th:last-child { text-align: right; white-space: nowrap; }
+.your-score-row { background: #edfaf3; font-weight: 700; }
+.final-results { margin-top: 1.5rem; width: 100%; }
+.podium-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: .7rem; margin: 1.5rem 0; }
+.podium-place { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: .7rem; min-height: 10rem; padding: 1rem .5rem; border-radius: 1rem 1rem .4rem .4rem; background: #eeedf4; text-align: center; overflow-wrap: anywhere; }
+.podium-place-1 { min-height: 15rem; }
+.podium-place-2 { min-height: 12.5rem; }
+.podium-medal { font-size: 2rem; opacity: .2; }
+.podium-place.is-revealed { animation: podium-appear .45s ease-out both; }
+.podium-place.is-revealed .podium-medal { opacity: 1; }
+.podium-place-1.is-revealed { background: #fff1b7; color: #5d4300; }
+.podium-place-2.is-revealed { background: #e8edf4; color: #344459; }
+.podium-place-3.is-revealed { background: #f6dfce; color: #693d20; }
+@keyframes podium-appear { from { transform: translateY(.8rem); opacity: .3; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .podium-place.is-revealed { animation: none; } }
+@media (max-width: 500px) { .podium-places { gap: .4rem; }.podium-place { padding: .8rem .3rem; font-size: .85rem; }.class-leaderboard th, .class-leaderboard td { padding: .65rem .4rem; } }

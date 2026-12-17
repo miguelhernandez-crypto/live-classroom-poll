@@ -90,7 +90,7 @@ export function StudentJoin() {
         <input id="session-code" name="code" value={code} onChange={(event) => setCode(event.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={6} required disabled={busy} placeholder="ABC234" />
         <label htmlFor="student-nickname">Nickname</label>
         <input id="student-nickname" name="nickname" value={nickname} onChange={(event) => setNickname(event.target.value)} autoComplete="off" required disabled={busy} aria-describedby="nickname-help" />
-        <small id="nickname-help">1–40 characters. Your host can see your nickname and answers.</small>
+        <small id="nickname-help">1–40 characters. Your host can see your answers. Your nickname and score appear on the class leaderboard.</small>
         <button className="button" disabled={busy}>{busy ? "Connecting…" : "Join session"}</button>
       </form>
     </>}

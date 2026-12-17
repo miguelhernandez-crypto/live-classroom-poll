@@ -113,13 +113,13 @@ Rollback to prior classroom deployment; disable new admission if necessary. Pres
 - [ ] Requirements/schema in AGENTS; major files/functions explained; one feature per reviewed commit.
 - [ ] Tests after each phase; physical two-device realtime test recorded.
 - [ ] README setup/schema/deployment instructions and accurate Codex/student attribution.
-- [ ] Approved scope update: 30-second rounds, correct-answer reveal and 1,000-point scoring work; leaderboard, CSV, open-ended and word-cloud features remain excluded.
+- [ ] Approved scope update: 30-second rounds, correct-answer reveal and 1,000-point scoring work; ranked leaderboards and final podium are now approved; CSV, open-ended and word-cloud features remain excluded.
 
 ## Unresolved external facts and defaults
 
 Project 2 deadline, full rubric/demo length, class size, actual Supabase settings/quotas and school-network support are not supplied/verified. Initial capacity target: about 30 students. Supabase documents a default anonymous-signin limit of 30/hour/IP; a shared school IP may need a higher configured limit. Check before classroom use.
 
-Correct-answer grading and 30-second rounds were approved on 2026-12-17. No leaderboard, student aggregate results, deletion UI, anonymous-account cleanup, or history expiry in v1. Duplicate prevention is per identity, not per physical person; clearing browser storage permits a new identity. Existing host credentials are shared, browser login across distinct site domains is not.
+Correct-answer grading and 30-second rounds were approved on 2026-12-17. Leaderboards and final podium were approved later in this session. No deletion UI, anonymous-account cleanup, or history expiry in v1. Duplicate prevention is per identity, not per physical person; clearing browser storage permits a new identity. Existing host credentials are shared, browser login across distinct site domains is not.
 
 Sources checked during planning: https://supabase.com/docs/guides/auth/auth-anonymous ; https://supabase.com/docs/guides/realtime/postgres-changes ; https://supabase.com/docs/guides/auth/rate-limits .
 
@@ -200,3 +200,17 @@ Editor adds one Correct radio per choice, adjusts key index when a choice is rem
 Timed-game local validation completed: lint, strict typecheck, production webpack build and all 29 tests passed on Node 25.2.1. New SQL/bundle has not yet been executed remotely. Editor initial saved-state serialization was normalized so a freshly opened saved quiz is not incorrectly considered dirty due to answer-key property ordering.
 
 Timed scoring review: Miguel supplied the bundle 05 SQL PASS screenshot and viewed the updated correct-choice editor. Timed end-to-end play was not explicitly reported. He now requests speed-based scores, early closure once all joined students answer, ranked leaderboards and a final third/second/first podium. This explicit instruction supersedes flat scoring and the previous leaderboard exclusion.
+
+### Approved speed scoring / all-answered / leaderboard scope (pending remote review)
+
+User explicitly requests decreasing points with response time, immediate closure when all students answer, high-to-low leaderboard and final third/second/first podium. Implemented new-session scoring_mode speed; existing sessions/rounds default flat to preserve prior results. Correct on-time answers earn round(1000 * (1 - elapsed/60)), clamped 500–1,000; wrong/unanswered zero. Accepted timestamps and original 30-second deadlines are server-controlled; shortening a round never changes its score denominator. Private score/ranking functions have no client execute grants.
+
+Final vote checks all joined participants under the lifecycle/admission session lock, persists round.closed_at/session.question_closed_at and increments session revision, which delivers closure to all authorized clients. Votes after closure are rejected, exact retries idempotent, new joins cannot reopen it. Currently joined identities include disconnected students; unanswered participants wait until the deadline. Empty lobbies do not close by vacuous truth because closure is triggered only by a real accepted vote. Late arrivals after early closure watch the reveal and join the next question normally.
+
+Authorized host/student snapshots expose nickname/rank/completed-round totals only after closure or at final results. Raw participant/response RLS remains unchanged. Ranking is points descending, then total correct-answer time ascending, then joined_at/ID for deterministic ties. All students, including zero-score participants and identities later administratively deleted, remain represented. Host subscribes before snapshots to session/participant/response changes, shows joined/answered counts and resynchronizes on reconnect; stale forms are disabled while revision catches up. Student existing session subscription receives early closure, reveals points/answer/leaderboard without refresh. New question clears closure and hides current unfinished ranking contributions.
+
+FinalPodium reveals available top-three entries in third/second/first order, two seconds apart, with server ended_at based recovery, local monotonic elapsed time and no network polling. It handles 0–2 participants without inventing winners, provides Show all results, and respects reduced motion. Host final screen foregrounds winners; students see the same podium with their row highlighted in subsequent full rankings. Podium presentation animation is separate from durable database ranking.
+
+Added SQL regression for exact curve values, partial/full answer closure, speed ordering, replay safety, privacy, late joins, next reset, time-up fallback, final ranking and empty lobby. Bundle 06_install_and_test_speed_leaderboard.sql installs migration 008 and rolls back synthetic fixtures via savepoint. Two local podium tests verify sequencing/small classes/refresh completion. Local lint/typecheck and all 31 tests pass. Database and ordinary-client multi-student play/reconnect/concurrency/podium checks are pending; no remote execution claimed. No original Kanban source, tables or production settings changed.
+
+Speed/leaderboard database review: Miguel supplied the classroom-test bundle 06 PASS screenshot. Multi-student browser/podium testing remains pending. He next requests immediate answer submission on a single click, removing the normal separate Submit step; proceeding with this UI change under his instruction.

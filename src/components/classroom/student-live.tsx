@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getStudentClient } from "@/lib/supabase/student";
+import { Leaderboard, FinalPodium } from "./leaderboard";
 import { useRoundClock } from "./use-round-clock";
 import { createSnapshotLoader } from "@/lib/classroom/student-sync";
 import type { StudentSnapshot } from "@/types/database";
@@ -97,8 +98,8 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
   return <div className="student-live">
     <p className="connection-status" role="status">{connected && ready ? "● Live connection" : "Connecting to live session… Answers are paused until connected."}</p>
     {snapshot?.session.timed && <p className="score-total">Your score: <strong>{snapshot.total_points.toLocaleString()} points</strong></p>}
-    {snapshot?.session.timed && snapshot.session.status === "live" && <p className="round-timer" role="timer" aria-label="Seconds remaining">{closed ? "Time’s up!" : `${remaining ?? 30} seconds`}</p>}
-    {!snapshot ? <p role="status">Loading your session…</p> : snapshot.session.status === "ended" ? <div role="status"><h2>Session ended</h2><p>Thanks for taking part. Your saved answers are kept.</p>{snapshot.correct_choice_id && <p>Last correct answer: <strong>{snapshot.choices.find((choice) => choice.id === snapshot.correct_choice_id)?.label}</strong></p>}</div>
+    {snapshot?.session.timed && snapshot.session.status === "live" && <p className="round-timer" role="timer" aria-label="Seconds remaining">{closed ? snapshot.close_reason === "all_answered" ? "Everyone answered!" : "Time’s up!" : `${remaining ?? 30} seconds`}</p>}
+    {!snapshot ? <p role="status">Loading your session…</p> : snapshot.session.status === "ended" ? <div><h2>Session ended</h2><p>Thanks for taking part. Your saved answers are kept.</p>{snapshot.correct_choice_id && <p>Last correct answer: <strong>{snapshot.choices.find((choice) => choice.id === snapshot.correct_choice_id)?.label}</strong></p>}<FinalPodium entries={snapshot.leaderboard} ownParticipantId={participantId} endedAt={snapshot.session.ended_at} serverNow={snapshot.server_now} /></div>
       : snapshot.session.status === "lobby" ? <div role="status"><h2>Waiting for your host to start</h2><p>The question will appear here automatically.</p></div>
       : snapshot.question ? <>
         <h2 aria-live="polite">{snapshot.question.prompt}</h2>
@@ -111,9 +112,10 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
         </fieldset>
         {snapshot.round_closed ? <div className="round-reveal" role="status"><h3>Correct answer: {snapshot.choices.find((choice) => choice.id === snapshot.correct_choice_id)?.label}</h3><p>{snapshot.awarded_points ? `Correct! +${snapshot.awarded_points.toLocaleString()} points` : snapshot.response ? "That answer wasn’t correct. +0 points" : "No answer submitted. +0 points"}</p><p>Waiting for your host’s next question.</p></div>
           : closed ? <p role="status">Time’s up. Revealing the correct answer…</p>
-          : snapshot.response ? <p className="vote-confirmation" role="status">{snapshot.session.timed ? "Answer saved. The correct answer and points will appear when time runs out." : "Answer saved. Waiting for your host’s next question."}</p>
+          : snapshot.response ? <p className="vote-confirmation" role="status">{snapshot.session.timed ? "Answer saved. Results appear when everyone answers or time runs out." : "Answer saved. Waiting for your host’s next question."}</p>
           : <button className="button" disabled={!ready || !selected || saving || closed} onClick={() => { void vote(); }}>{saving ? "Saving answer…" : "Submit answer"}</button>}
       </> : <p role="status">Loading the current question…</p>}
+    {snapshot?.round_closed && snapshot.session.status === "live" && <Leaderboard entries={snapshot.leaderboard} ownParticipantId={participantId} />}
     {error && <p role="alert" className="form-error">{error}</p>}
     {(!connected || error) && <button className="button button-secondary" onClick={() => { setConnected(false); setReady(false); trusted.current = false; setAttempt((value) => value + 1); }}>Reconnect</button>}
   </div>;

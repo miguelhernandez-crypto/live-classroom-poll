@@ -16,6 +16,7 @@ export type AnswerChoice = { id: string; question_id: string; label: string; pos
 export type ClassroomSession = {
   id: string; quiz_id: string; join_code: string; status: "lobby" | "live" | "ended";
   current_question_id: string | null; revision: number;
+  scoring_mode: "flat" | "speed"; question_closed_at: string | null;
   timed: boolean; question_started_at: string | null; question_deadline: string | null;
   created_at: string; started_at: string | null; ended_at: string | null;
 };
@@ -27,11 +28,19 @@ export type ClassroomResponse = {
   question_id: string; choice_id: string; submitted_at: string;
 };
 
+export type LeaderboardEntry = { participant_id: string; nickname: string; points: number; rank: number };
+export type HostRoundSnapshot = {
+  session: ClassroomSession; server_now: string; round_closed: boolean; correct_label: string | null;
+  close_reason: "all_answered" | "time_up" | null;
+  participant_count: number; answer_count: number; leaderboard: LeaderboardEntry[];
+};
+
 export type StudentSnapshot = {
   session: ClassroomSession; participant: Participant; question: Question | null;
   choices: AnswerChoice[]; response: ClassroomResponse | null;
   server_now: string; round_closed: boolean; correct_choice_id: string | null;
   awarded_points: number | null; total_points: number;
+  leaderboard: LeaderboardEntry[]; close_reason: "all_answered" | "time_up" | null;
 };
 
 export type Database = {
@@ -53,7 +62,7 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       classroom_quiz_answer_key: { Args: { target_quiz: string }; Returns: Record<string, string> };
-      classroom_host_round: { Args: { target_session: string }; Returns: { session: ClassroomSession; server_now: string; round_closed: boolean; correct_label: string | null } | null };
+      classroom_host_round: { Args: { target_session: string }; Returns: HostRoundSnapshot | null };
       classroom_student_snapshot: { Args: { target_session: string }; Returns: StudentSnapshot | null };
       classroom_submit_vote: { Args: { target_session: string; target_question: string; selected_choice: string }; Returns: string };
       classroom_join_session: { Args: { session_code: string; student_nickname: string }; Returns: string };
