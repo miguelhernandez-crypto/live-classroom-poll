@@ -14,7 +14,7 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
   // Stable local keys preserve focus when questions move. They are not database IDs.
   const [questions, setQuestions] = useState<EditableQuestion[]>(() => initialDraft.questions.map((question, index) => ({ ...question, key: `saved-${index}` })));
   const [version, setVersion] = useState(initialVersion);
-  const [savedDraft, setSavedDraft] = useState(JSON.stringify(initialDraft));
+  const [savedDraft, setSavedDraft] = useState(JSON.stringify({ title: initialDraft.title, questions: initialDraft.questions.map(({ prompt, choices, correctIndex }) => ({ prompt, choices, correctIndex: correctIndex ?? null })) }));
   const [state, action, pending] = useActionState<QuizActionState, FormData>(async (previous, form) => {
     const result = await saveQuiz(previous, form);
     if (result.success && result.version) {
@@ -39,8 +39,8 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
     });
   }
 
-  const draft: QuizDraft = { title, questions: questions.map(({ prompt, choices }) => ({ prompt, choices })) };
-  const complete = questions.length > 0 && questions.every((question) => question.prompt.trim() && question.choices.length >= 2 && question.choices.every((choice) => choice.trim()));
+  const draft: QuizDraft = { title, questions: questions.map(({ prompt, choices, correctIndex }) => ({ prompt, choices, correctIndex: correctIndex ?? null })) };
+  const complete = questions.length > 0 && questions.every((question) => question.prompt.trim() && question.choices.length >= 2 && question.choices.every((choice) => choice.trim()) && question.correctIndex != null && question.correctIndex >= 0 && question.correctIndex < question.choices.length);
   const dirty = JSON.stringify(draft) !== savedDraft;
 
   return (
@@ -71,14 +71,15 @@ export function QuizEditor({ initialDraft, quizId, initialVersion, locked = fals
               <div key={choiceIndex} className="choice-editor-row">
                 <label htmlFor={`choice-${question.key}-${choiceIndex}`} className="choice-letter"><span className="sr-only">Question {index + 1}, choice </span>{String.fromCharCode(65 + choiceIndex)}</label>
                 <input id={`choice-${question.key}-${choiceIndex}`} className="form-input" required maxLength={300} value={choice} onChange={(event) => updateQuestion(index, { choices: question.choices.map((text, position) => position === choiceIndex ? event.target.value : text) })} placeholder={`Choice ${String.fromCharCode(65 + choiceIndex)}`} />
-                <button type="button" className="editor-small-button" onClick={() => updateQuestion(index, { choices: question.choices.filter((_, position) => position !== choiceIndex) })} aria-label={`Remove choice ${String.fromCharCode(65 + choiceIndex)} from question ${index + 1}`}>Remove</button>
+                <label className="correct-choice-control"><input type="radio" name={`correct-${question.key}`} checked={question.correctIndex === choiceIndex} onChange={() => updateQuestion(index, { correctIndex: choiceIndex })} /> Correct<span className="sr-only"> answer: choice {String.fromCharCode(65 + choiceIndex)}</span></label>
+                <button type="button" className="editor-small-button" onClick={() => updateQuestion(index, { choices: question.choices.filter((_, position) => position !== choiceIndex), correctIndex: question.correctIndex === choiceIndex ? null : question.correctIndex != null && question.correctIndex > choiceIndex ? question.correctIndex - 1 : question.correctIndex })} aria-label={`Remove choice ${String.fromCharCode(65 + choiceIndex)} from question ${index + 1}`}>Remove</button>
               </div>
             ))}
             <button type="button" className="text-link" disabled={question.choices.length >= 6} onClick={() => updateQuestion(index, { choices: [...question.choices, ""] })}>Add answer choice</button>
-            <p className="field-help">Each question needs 2–6 answer choices before hosting. You can save fewer while drafting.</p>
+            <p className="field-help">Each question needs 2–6 choices and one marked correct answer before hosting. Students get 30 seconds and earn 1,000 points for a correct answer. You can save fewer while drafting.</p>
           </section>
         ))}
-        <button type="button" className="button button-secondary add-question" disabled={questions.length >= 50} onClick={() => setQuestions((current) => [...current, { key: crypto.randomUUID(), prompt: "", choices: ["", ""] }])}>Add question</button>
+        <button type="button" className="button button-secondary add-question" disabled={questions.length >= 50} onClick={() => setQuestions((current) => [...current, { key: crypto.randomUUID(), prompt: "", choices: ["", ""], correctIndex: null }])}>Add question</button>
       </fieldset>
       {!locked && <div className="editor-save">
         <div><strong>{complete ? "Questions and choices are filled in" : "Draft in progress"}</strong><p>{complete ? "Save your latest changes." : "You can return to finish your quiz later."}</p></div>

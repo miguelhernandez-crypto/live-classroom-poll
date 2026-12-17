@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getStudentClient } from "@/lib/supabase/student";
+import { useRoundClock } from "./use-round-clock";
 import { createSnapshotLoader } from "@/lib/classroom/student-sync";
 import type { StudentSnapshot } from "@/types/database";
 
@@ -73,8 +74,12 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
     };
   }, [sessionId, participantId, attempt]);
 
+  const expire = useCallback(() => { trusted.current = false; setReady(false); void refresh.current?.(); }, []);
+  const remaining = useRoundClock(snapshot?.round_closed ? null : snapshot?.session.question_deadline ?? null, snapshot?.server_now ?? null, expire);
+  const closed = !!snapshot?.round_closed || (snapshot?.session.timed && remaining === 0);
+
   async function vote() {
-    if (!snapshot?.question || !selected || !trusted.current || saving || snapshot.response) return;
+    if (!snapshot?.question || !selected || !trusted.current || saving || snapshot.response || closed) return;
     setSaving(true); setError("");
     try {
       const result = await getStudentClient().rpc("classroom_submit_vote", {
@@ -91,19 +96,23 @@ export function StudentLive({ sessionId, participantId }: { sessionId: string; p
 
   return <div className="student-live">
     <p className="connection-status" role="status">{connected && ready ? "● Live connection" : "Connecting to live session… Answers are paused until connected."}</p>
-    {!snapshot ? <p role="status">Loading your session…</p> : snapshot.session.status === "ended" ? <div role="status"><h2>Session ended</h2><p>Thanks for taking part. Your saved answers are kept.</p></div>
+    {snapshot?.session.timed && <p className="score-total">Your score: <strong>{snapshot.total_points.toLocaleString()} points</strong></p>}
+    {snapshot?.session.timed && snapshot.session.status === "live" && <p className="round-timer" role="timer" aria-label="Seconds remaining">{closed ? "Time’s up!" : `${remaining ?? 30} seconds`}</p>}
+    {!snapshot ? <p role="status">Loading your session…</p> : snapshot.session.status === "ended" ? <div role="status"><h2>Session ended</h2><p>Thanks for taking part. Your saved answers are kept.</p>{snapshot.correct_choice_id && <p>Last correct answer: <strong>{snapshot.choices.find((choice) => choice.id === snapshot.correct_choice_id)?.label}</strong></p>}</div>
       : snapshot.session.status === "lobby" ? <div role="status"><h2>Waiting for your host to start</h2><p>The question will appear here automatically.</p></div>
       : snapshot.question ? <>
         <h2 aria-live="polite">{snapshot.question.prompt}</h2>
-        <fieldset disabled={!ready || saving || !!snapshot.response} className="student-answers">
+        <fieldset disabled={!ready || saving || !!snapshot.response || closed} className="student-answers">
           <legend>Choose one answer</legend>
-          {snapshot.choices.map((choice, index) => <label key={choice.id} className={`student-answer ${selected === choice.id ? "is-selected" : ""}`}>
+          {snapshot.choices.map((choice, index) => <label key={choice.id} className={`student-answer ${selected === choice.id ? "is-selected" : ""} ${snapshot.correct_choice_id === choice.id ? "is-correct" : ""}`}>
             <input type="radio" name={`question-${snapshot.question!.id}`} value={choice.id} checked={selected === choice.id} onChange={() => setSelected(choice.id)} />
-            <span aria-hidden="true">{String.fromCharCode(65 + index)}</span><span>{choice.label}</span>
+            <span aria-hidden="true">{String.fromCharCode(65 + index)}</span><span>{choice.label}{snapshot.correct_choice_id === choice.id && <strong> — Correct answer</strong>}</span>
           </label>)}
         </fieldset>
-        {snapshot.response ? <p className="vote-confirmation" role="status">Answer saved. Waiting for your host’s next question.</p>
-          : <button className="button" disabled={!ready || !selected || saving} onClick={() => { void vote(); }}>{saving ? "Saving answer…" : "Submit answer"}</button>}
+        {snapshot.round_closed ? <div className="round-reveal" role="status"><h3>Correct answer: {snapshot.choices.find((choice) => choice.id === snapshot.correct_choice_id)?.label}</h3><p>{snapshot.awarded_points ? `Correct! +${snapshot.awarded_points.toLocaleString()} points` : snapshot.response ? "That answer wasn’t correct. +0 points" : "No answer submitted. +0 points"}</p><p>Waiting for your host’s next question.</p></div>
+          : closed ? <p role="status">Time’s up. Revealing the correct answer…</p>
+          : snapshot.response ? <p className="vote-confirmation" role="status">{snapshot.session.timed ? "Answer saved. The correct answer and points will appear when time runs out." : "Answer saved. Waiting for your host’s next question."}</p>
+          : <button className="button" disabled={!ready || !selected || saving || closed} onClick={() => { void vote(); }}>{saving ? "Saving answer…" : "Submit answer"}</button>}
       </> : <p role="status">Loading the current question…</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
     {(!connected || error) && <button className="button button-secondary" onClick={() => { setConnected(false); setReady(false); trusted.current = false; setAttempt((value) => value + 1); }}>Reconnect</button>}

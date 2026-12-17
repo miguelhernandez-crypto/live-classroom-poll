@@ -113,13 +113,13 @@ Rollback to prior classroom deployment; disable new admission if necessary. Pres
 - [ ] Requirements/schema in AGENTS; major files/functions explained; one feature per reviewed commit.
 - [ ] Tests after each phase; physical two-device realtime test recorded.
 - [ ] README setup/schema/deployment instructions and accurate Codex/student attribution.
-- [ ] Countdown, scores/leaderboard, CSV, open-ended and word-cloud features remain excluded.
+- [ ] Approved scope update: 30-second rounds, correct-answer reveal and 1,000-point scoring work; leaderboard, CSV, open-ended and word-cloud features remain excluded.
 
 ## Unresolved external facts and defaults
 
 Project 2 deadline, full rubric/demo length, class size, actual Supabase settings/quotas and school-network support are not supplied/verified. Initial capacity target: about 30 students. Supabase documents a default anonymous-signin limit of 30/hour/IP; a shared school IP may need a higher configured limit. Check before classroom use.
 
-No correct-answer grading, student aggregate results, deletion UI, anonymous-account cleanup, or history expiry in v1. Duplicate prevention is per identity, not per physical person; clearing browser storage permits a new identity. Existing host credentials are shared, browser login across distinct site domains is not.
+Correct-answer grading and 30-second rounds were approved on 2026-12-17. No leaderboard, student aggregate results, deletion UI, anonymous-account cleanup, or history expiry in v1. Duplicate prevention is per identity, not per physical person; clearing browser storage permits a new identity. Existing host credentials are shared, browser login across distinct site domains is not.
 
 Sources checked during planning: https://supabase.com/docs/guides/auth/auth-anonymous ; https://supabase.com/docs/guides/realtime/postgres-changes ; https://supabase.com/docs/guides/auth/rate-limits .
 
@@ -188,3 +188,15 @@ Miguel rejected the admission-only placeholder as insufficient: a student in a l
 Added SQL tests for unjoined/host/logged-out denial, lobby/future/late/ended vote denial, wrong-question choices, same-answer idempotency, changed-answer/raw-write rejection, own response isolation, and live/next/ended snapshots. Bundle `04_install_and_test_student_live.sql` installs migration 006, runs fixture tests under a savepoint and rolls back fixture data while retaining functions/publication changes. All 26 local tests pass, lint/typecheck pass. Remote SQL, ordinary-token browser voting, websocket start/next/end, reconnect and true simultaneous database concurrency remain to be verified; none are claimed from local checks. Host live charts and roster are still subsequent work.
 
 Miguel supplied the live bundle SQL PASS screenshot and reported that the updated live student experience works. This is user-run SQL/browser evidence; full concurrent/reconnect/two-device acceptance remains pending. He now requests a scope change: one correct answer, 30-second rounds, automatic reveal, 1,000 points per correct answer and host advance only after round completion. His explicit request supersedes prior excluded timer/scoring requirements.
+
+### Approved timed/scored scope update (pending test-project review)
+
+Miguel reported live student questions now work, then explicitly requested one correct answer, 30 seconds to answer, automatic correct-answer reveal, points, and host next only after the round is over. This supersedes the initial timer/scoring exclusions; flat 1,000 points per correct on-time answer was stated as the implementation default. No speed bonus or leaderboard is added.
+
+Added private answer keys with same-question FK and no direct client grants/publication, plus private immutable round history recording server start/deadline and point policy. Migration 007 updates atomic quiz saving/copying, requires a correct answer before new hosting, creates 30-second deadlines on start/next, rejects early next/end and late new votes, and timestamps votes at the locked acceptance decision. Repeated same-answer submission returns the existing response and cannot duplicate points. Snapshot reveals the current correct choice only after deadline; computes own score from persisted accepted responses, frozen answer keys and expired rounds. Other student answers/points are not exposed. Existing sessions stay untimed; existing hosted quizzes need an editable copy with answer keys for new games. No legacy correct answer is guessed.
+
+Editor adds one Correct radio per choice, adjusts key index when a choice is removed and preserves keys when copying. Host/student countdowns use server remaining time plus monotonic local elapsed time; browser ticks do not make network requests. One snapshot fetch on expiry reveals answer/points and unlocks controls. A page refresh or late join uses remaining deadline. Realtime/reconnect resynchronizes as before. Local tests cover answer-key validation, exact expiry, remaining-time restoration plus prior 26 cases. SQL fixture tests cover private key isolation, missing/invalid keys, early transition denial, right/wrong/unanswered scores, late rejection, idempotency, copied keys, next-round reset and final score preservation. 05_install_and_test_timed_rounds.sql is the atomic test-project install/savepoint regression bundle. Remote SQL, ordinary-token timed play, tampered requests, and physical-device timing remain pending. Earlier stage-specific lifecycle tests assume untimed games; use the updated timed regression for the new rules.
+
+Timed-game local validation completed: lint, strict typecheck, production webpack build and all 29 tests passed on Node 25.2.1. New SQL/bundle has not yet been executed remotely. Editor initial saved-state serialization was normalized so a freshly opened saved quiz is not incorrectly considered dirty due to answer-key property ordering.
+
+Timed scoring review: Miguel supplied the bundle 05 SQL PASS screenshot and viewed the updated correct-choice editor. Timed end-to-end play was not explicitly reported. He now requests speed-based scores, early closure once all joined students answer, ranked leaderboards and a final third/second/first podium. This explicit instruction supersedes flat scoring and the previous leaderboard exclusion.

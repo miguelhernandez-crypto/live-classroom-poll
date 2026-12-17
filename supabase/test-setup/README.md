@@ -72,3 +72,7 @@ After the session lifecycle bundle passes, run all of `03_install_and_test_stude
 ## Student live bundle
 
 After admission, run `04_install_and_test_student_live.sql` once in classroom-test. The bundle installs migration 006 functions and publication additions, isolates SQL regression fixtures with a savepoint, and commits only the installation. Expected result: `PASS: live questions, voting and realtime installed and tested; all test fixtures rolled back.` Original source: `../migrations/202612170006_student_live_voting.sql` and `../tests/student_live_voting.sql`. Then restart the built application and verify Safari automatically follows Chrome start/next/end and submits one persistent answer per question. Real WebSocket/concurrency behavior requires ordinary-client testing; SQL fixtures alone do not establish it.
+
+## Approved timed-game scope
+
+After bundle 04 passes, run all of `05_install_and_test_timed_rounds.sql` once in classroom-test. It installs migration 007 and rolls back only synthetic fixtures. Expected: `PASS: 30-second rounds, correct answers and points installed and tested; all test fixtures rolled back.` No guessed keys or scores are applied to existing records. Old hosted quizzes require Make editable copy, correct-choice selection and save before creating a new timed game. Earlier stage-specific regressions assume their original untimed rules; `../tests/timed_scoring.sql` verifies the new deadline/scoring contract.

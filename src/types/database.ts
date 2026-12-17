@@ -16,6 +16,7 @@ export type AnswerChoice = { id: string; question_id: string; label: string; pos
 export type ClassroomSession = {
   id: string; quiz_id: string; join_code: string; status: "lobby" | "live" | "ended";
   current_question_id: string | null; revision: number;
+  timed: boolean; question_started_at: string | null; question_deadline: string | null;
   created_at: string; started_at: string | null; ended_at: string | null;
 };
 export type Participant = {
@@ -29,6 +30,8 @@ export type ClassroomResponse = {
 export type StudentSnapshot = {
   session: ClassroomSession; participant: Participant; question: Question | null;
   choices: AnswerChoice[]; response: ClassroomResponse | null;
+  server_now: string; round_closed: boolean; correct_choice_id: string | null;
+  awarded_points: number | null; total_points: number;
 };
 
 export type Database = {
@@ -49,6 +52,8 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      classroom_quiz_answer_key: { Args: { target_quiz: string }; Returns: Record<string, string> };
+      classroom_host_round: { Args: { target_session: string }; Returns: { session: ClassroomSession; server_now: string; round_closed: boolean; correct_label: string | null } | null };
       classroom_student_snapshot: { Args: { target_session: string }; Returns: StudentSnapshot | null };
       classroom_submit_vote: { Args: { target_session: string; target_question: string; selected_choice: string }; Returns: string };
       classroom_join_session: { Args: { session_code: string; student_nickname: string }; Returns: string };
@@ -59,7 +64,7 @@ export type Database = {
       classroom_copy_quiz: { Args: { target_quiz: string }; Returns: string };
       classroom_save_quiz: {
         Args: {
-          quiz_payload: { title: string; questions: { prompt: string; choices: string[] }[] };
+          quiz_payload: { title: string; questions: { prompt: string; choices: string[]; correctIndex?: number | null }[] };
           target_quiz: string | null; expected_version: number | null;
         };
         Returns: { id: string; version: number };

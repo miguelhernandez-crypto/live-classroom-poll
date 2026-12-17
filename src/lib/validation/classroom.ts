@@ -1,4 +1,4 @@
-export type QuizDraft = { title: string; questions: { prompt: string; choices: string[] }[] };
+export type QuizDraft = { title: string; questions: { prompt: string; choices: string[]; correctIndex?: number | null }[] };
 export type QuizActionState = { message: string; success?: boolean; version?: number; conflict?: boolean };
 
 export function isUuid(value: string) {
@@ -32,7 +32,13 @@ export function validateQuizDraft(input: unknown): { success: true; data: QuizDr
       }
       choices.push(choice.trim());
     }
-    questions.push({ prompt: question.prompt.trim(), choices });
+    const correctIndex = question.correctIndex;
+    if (correctIndex !== undefined && correctIndex !== null &&
+      (typeof correctIndex !== "number" || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= choices.length)) {
+      return { success: false, message: `Select a valid correct answer for question ${index + 1}.` };
+    }
+    questions.push({ prompt: question.prompt.trim(), choices,
+      ...(correctIndex !== undefined ? { correctIndex: correctIndex as number | null } : {}) });
   }
   return { success: true, data: { title: input.title.trim(), questions } };
 }

@@ -22,7 +22,7 @@ export async function createSession(_previous: SessionActionState, form: FormDat
       if (!error && data) { sessionId = data; break; }
       if (error?.code === "23505") continue;
       if (error?.code === "40001") return { message: "The saved quiz changed. Reopen it before hosting.", conflict: true };
-      if (error?.code === "22023") return { message: "Save at least one question with two to six answer choices per question before hosting." };
+      if (error?.code === "22023") return { message: "Save at least one question with two to six choices and one correct answer per question. For an older hosted quiz, make an editable copy first." };
       return { message: "Unable to create a session. Check your connection and host access." };
     }
   } catch { return { message: "Unable to reach your classroom. Please try again." }; }

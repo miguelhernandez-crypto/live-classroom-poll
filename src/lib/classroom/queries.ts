@@ -28,10 +28,13 @@ export async function loadQuiz(quizId: string) {
     if (result.error) throw new Error("Unable to load answer choices.");
     choices = result.data;
   }
+  const answerKey = await client.rpc("classroom_quiz_answer_key", { target_quiz: quiz.id });
+  if (answerKey.error) throw new Error("Unable to load quiz answer keys.");
   const active = await client.from("classroom_sessions").select("id")
     .eq("quiz_id", quiz.id).in("status", ["lobby", "live"]).maybeSingle();
   if (active.error) throw new Error("Unable to load the active session.");
   return { quiz, questions, choices, activeSession: active.data, draft: { title: quiz.title, questions: questions.map((question) => ({
+    correctIndex: answerKey.data[question.id] ? choices.filter((choice) => choice.question_id === question.id).findIndex((choice) => choice.id === answerKey.data[question.id]) : null,
     prompt: question.prompt, choices: choices.filter((choice) => choice.question_id === question.id).map((choice) => choice.label),
   })) } };
 }

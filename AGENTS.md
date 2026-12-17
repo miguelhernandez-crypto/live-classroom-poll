@@ -17,11 +17,12 @@ Use a separate repository and Vercel project. Reuse Next.js App Router, strict T
 - Persist sessions, participants, responses, and accurate historical question wording.
 - Provide separate responsive host/student interfaces, large accessible answer controls, confirmation/error states, and labeled live bars with numeric counts.
 - Retain light mode. Project 1 has no dark mode to reuse.
-- Do not add countdowns, scoring, correct-answer grading, leaderboards, CSV export, open-ended answers, or word clouds.
+- User scope update (2026-12-17): each question has exactly one correct answer before hosting; shared 30-second rounds close automatically, reveal the correct answer, and award 1,000 points per correct on-time response (zero for wrong/missing responses). The host advances only after expiry. Show the student's saved cumulative score. No leaderboard, CSV export, open-ended answers, or word clouds requested.
+- Keep answer keys in private storage without student table grants/publication. A student snapshot reveals the current correct choice only after the server deadline; votes and next/end enforce that deadline in the database. Browser countdown ticks are local display only, with a single snapshot read on expiry and Realtime for host transitions. Clock changes/refreshes must not restart the round.
 
 ## Schema contract
 
-Add six prefixed application tables; never reset the shared database:
+Keep six public prefixed application tables, plus private answer-key and round-history tables for the approved timed/scored scope; never reset the shared database:
 
 | Table | Required fields and relationships |
 | --- | --- |
@@ -33,6 +34,8 @@ Add six prefixed application tables; never reset the shared database:
 | classroom_responses | UUID id PK; session_id; quiz_id; participant_id; question_id; choice_id; submitted_at; unique(participant_id, question_id) |
 
 Use composite foreign keys to ensure current question belongs to session quiz; response session and question share quiz; participant belongs to response session; choice belongs to response question. Add matching composite unique keys. Require unique identity per session and case-insensitive trimmed nickname per session. Allow only one lobby/live session per quiz via a partial unique index. Index FK/read paths.
+
+Private additions: classroom_answer_keys maps question_id to its correct choice using a same-question composite FK. classroom_rounds stores session/question, authoritative start/deadline (exactly 30 seconds) and 1,000-point scoring policy; only controlled functions access these tables. No student raw answer key/round-history grants. Legacy sessions remain untimed without fabricated answer keys or scores.
 
 Use database-generated UUIDs and timestamptz timestamps. Trim plain-text inputs. Limits: title 1–100, prompt 1–1,000, choice label 1–300, nickname 1–40 characters; at most 50 questions; 2–6 choices per question before hosting. Incomplete drafts may be saved. Validate counts inside transactional RPCs and simple field rules with constraints.
 
@@ -52,7 +55,7 @@ The sole planned existing-function modification is private.sync_auth_profile: sk
 
 Generate server-side cryptographically random codes from ABCDEFGHJKLMNPQRSTUVWXYZ23456789. Enforce exactly six characters and database uniqueness; retry collisions at most five times. Normalize join input. Never reuse historical codes.
 
-State progression: lobby -> live -> ended. No backward navigation/reopening. Persist active question and revision. Start/advance/end require expected revision. Vote and lifecycle functions use the same session-row lock. Only accept votes for a live session's current question. Same-answer retry returns existing confirmation; different-answer retry fails. Students cannot edit/delete votes. Quiz saves use expected-version checks to prevent lost updates.
+State progression: lobby -> live -> ended. No backward navigation/reopening. Persist active question and revision. Start/advance/end require expected revision. Vote and lifecycle functions use the same session-row lock. Only accept new votes for a live session's current question and, for timed games, strictly before its server deadline. Host next/end wait until that round expires. Same-answer retry returns existing confirmation; different-answer retry fails. Students cannot edit/delete votes. Quiz saves use expected-version checks to prevent lost updates.
 
 Subscribe before loading snapshots, buffer events, merge records by ID, and apply revisions monotonically. Reload one authoritative snapshot after reconnect; never use recurring polling. Reject outdated question fetch results. Clean up subscriptions on unmount. Show connection state; disable voting when active state is untrusted. Publish only required new tables, not Kanban tables. Treat filters as optimization, never authorization.
 
